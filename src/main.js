@@ -5,6 +5,7 @@
 import { bridge } from './bridge.js';
 import { drawSimulatedLectureScreen, renderDemoSlideDataUrl } from './demoSlides.js';
 import { formatTimestampMMSS } from './handoutExporter.js';
+import { initEvolutionCenter } from './evolution.js';
 
 const DEFAULT_SETTINGS = {
   intervalMs: 500,
@@ -1221,6 +1222,13 @@ async function bootstrap() {
   }
 
   renderAll();
+
+  await initEvolutionCenter({
+    repoName: 'SlideSnap',
+    bridge,
+    showToast,
+    inspirations: ['全局快捷键抓拍', '导出 PPTX 格式', '支持自定义水印'],
+  });
 }
 
 void bootstrap();

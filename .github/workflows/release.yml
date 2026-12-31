@@ -1,6 +1,9 @@
 name: Build & Release SlideSnap Windows EXE
 
 on:
+  pull_request:
+    branches:
+      - main
   push:
     branches:
       - main
@@ -16,7 +19,7 @@ on:
       release_tag:
         description: "发布版本号 Tag（仅在勾选 publish_release 时生效）"
         required: false
-        default: "v0.1.0"
+        default: "v0.2.0"
         type: string
 
 permissions:
@@ -97,23 +100,84 @@ jobs:
           if-no-files-found: error
           retention-days: 90
 
+      - name: Check version auto-tag & release publish decision
+        id: check_release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EVENT_NAME: ${{ github.event_name }}
+          REF_FULL: ${{ github.ref }}
+          REF_NAME: ${{ github.ref_name }}
+          REPO_FULL: ${{ github.repository }}
+          INPUT_PUBLISH_RELEASE: ${{ inputs.publish_release }}
+          INPUT_RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          $tauriConf = Get-Content -Path "src-tauri/tauri.conf.json" -Raw -Encoding UTF8 | ConvertFrom-Json
+          $ver = "$($tauriConf.version)".Trim()
+          if (-not $ver) {
+            throw "Failed to read version from src-tauri/tauri.conf.json"
+          }
+          $autoTag = "v$ver"
+          $shouldRelease = "false"
+          $tagName = ""
+
+          if ($env:REF_FULL -like "refs/tags/v*") {
+            $shouldRelease = "true"
+            $tagName = $env:REF_NAME
+            Write-Host "Tag push detected ($tagName) -> publishing official GitHub Release."
+          }
+          elseif ($env:EVENT_NAME -eq "workflow_dispatch" -and $env:INPUT_PUBLISH_RELEASE -eq "true") {
+            $shouldRelease = "true"
+            $tagName = if (-not [string]::IsNullOrWhiteSpace($env:INPUT_RELEASE_TAG)) { $env:INPUT_RELEASE_TAG.Trim() } else { $autoTag }
+            Write-Host "Manual workflow_dispatch release requested -> publishing $tagName."
+          }
+          elseif ($env:EVENT_NAME -eq "push" -and $env:REF_FULL -eq "refs/heads/main") {
+            $prevEap = $ErrorActionPreference
+            $ErrorActionPreference = "Continue"
+            if (Get-Variable -Name PSNativeCommandUseErrorActionPreference -ErrorAction SilentlyContinue) {
+              $PSNativeCommandUseErrorActionPreference = $false
+            }
+            gh release view "$autoTag" --repo "$env:REPO_FULL" *> $null
+            $releaseCheckExit = $LASTEXITCODE
+            $ErrorActionPreference = $prevEap
+
+            if ($releaseCheckExit -ne 0) {
+              $shouldRelease = "true"
+              $tagName = $autoTag
+              Write-Host "Version $autoTag on main has no existing GitHub Release -> auto-tagging & publishing!"
+            }
+            else {
+              $shouldRelease = "false"
+              $tagName = $autoTag
+              Write-Host "GitHub Release $autoTag already exists -> skipping duplicate release."
+            }
+          }
+          else {
+            Write-Host "Event '$($env:EVENT_NAME)' on '$($env:REF_FULL)' -> PR/branch verification build only (should_release=false)."
+          }
+
+          "should_release=$shouldRelease" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          "tag_name=$tagName" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+
       - name: Publish official GitHub Release
-        if: startsWith(github.ref, 'refs/tags/v') || inputs.publish_release == true
+        if: steps.check_release.outputs.should_release == 'true'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || inputs.release_tag || 'v0.1.0' }}
+          tag_name: ${{ steps.check_release.outputs.tag_name }}
           target_commitish: ${{ github.sha }}
-          name: "SlideSnap · 咔嚓讲义 ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || inputs.release_tag || 'v0.1.0' }}"
+          name: "SlideSnap · 咔嚓讲义 ${{ steps.check_release.outputs.tag_name }}"
           files: release-assets/*
           generate_release_notes: true
           body: |
-            ## 📸 SlideSnap · 咔嚓讲义（Windows 10 / 11 官方纯净版）
+            ## 📸 SlideSnap · 咔嚓讲义 ${{ steps.check_release.outputs.tag_name }}（Windows 10 / 11 官方纯净版）
 
             > **老师上网课 / 开会不发课件？** 框选画面自动识别 PPT 翻页静默抓图，自动过滤老师走动与翻页残影，白嫖系统离线 OCR 提取目录，下课 1 秒生成 **「左图右笔记」Word (`.docx`) / 高清打印 PDF (`.html`) / Markdown (`.md`)** 复习讲义！
+            > 🧬 **内置「听劝进化舱」**：软件顶部支持一键检查在线更新 & 点击 **`💡 许愿`** 直达 AI 每日进化池！
 
             ---
 
-            ### 👇 小白下载选哪个文件？（仅约 6 MB，100% 纯本地无联网）
+            ### 👇 小白下载选哪个文件？（仅约 5 MB，100% 纯本地无联网）
 
             | 下载文件名 | 适合人群 | 使用方式 |
             | :--- | :--- | :--- |

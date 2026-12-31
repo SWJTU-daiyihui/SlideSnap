@@ -3,6 +3,7 @@ pub mod detector;
 pub mod exporter;
 pub mod models;
 pub mod ocr;
+pub mod updater;
 
 use std::fs;
 use std::path::PathBuf;
@@ -655,6 +656,16 @@ fn export_handout(
     export_session_handout(&resolved_title, &slides, &format, output_dir.as_deref())
 }
 
+#[tauri::command]
+fn get_app_version() -> String {
+    env!("CARGO_PKG_VERSION").to_string()
+}
+
+#[tauri::command]
+fn open_external_url(url: String) -> Result<(), String> {
+    updater::open_validated_external_url(&url)
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -673,6 +684,8 @@ pub fn run() {
             update_slide_note,
             delete_slide,
             export_handout,
+            get_app_version,
+            open_external_url,
         ])
         .on_window_event(|window, event| {
             // If user closes the main window while picker is hidden, terminate cleanly so hidden picker doesn't keep app alive!

@@ -1,0 +1,31 @@
+name: "💡 许愿新功能（AI 听劝进化池）"
+description: "许愿你想加的小功能，AI 进化流水线每日巡检自动认领开发！"
+title: "[许愿] "
+labels:
+  - "enhancement"
+  - "ai-evolve"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        👋 欢迎来到 **SlideSnap · 咔嚓讲义「AI 听劝进化池」**！写出你在上网课、考研刷视频或开线上会时最想要的小功能，AI 每日巡检会自动认领高优需求并编译出新版 `.exe`！
+  - type: textarea
+    id: wish_scenario
+    attributes:
+      label: "想要什么功能 / 使用场景"
+      description: "用一两句话描述你想实现的效果（例如：支持全局快捷键一键抓拍、导出 PPTX 格式、自定义截图保存目录等）"
+      placeholder: "例如：希望在全屏看 B 站网课时按 Alt+S 就能立刻手动咔嚓抓拍一页，不用切回主窗口..."
+    validations:
+      required: true
+  - type: dropdown
+    id: priority_expectation
+    attributes:
+      label: "优先级期待"
+      description: "这个功能对你日常听课 / 记笔记的重要程度"
+      options:
+        - "🔥 刚需痛点（期末/考研/开会天天要用，求优先安排！）"
+        - "✨ 锦上添花（有了会让体验更丝滑）"
+        - "💭 脑洞许愿（随手提个灵感看看能不能实现）"
+      default: 0
+    validations:
+      required: true

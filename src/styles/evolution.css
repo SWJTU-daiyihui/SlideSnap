@@ -1,0 +1,376 @@
+/* ==========================================================================
+   Self-Evolution Center (v0.2.0) — Online Update Checker & Wish/Feedback Cabin
+   Shared Warm Editorial / Tactile Mica Styling (Zero Purple / Zero Neon)
+   ========================================================================== */
+
+:root {
+  --evo-surface: var(--bg-sheet, var(--bg-card));
+  --evo-surface-subtle: var(--bg-sheet-subtle, var(--bg-card-subtle));
+  --evo-tray: var(--bg-tray);
+  --evo-ink: var(--ink-primary);
+  --evo-ink-sec: var(--ink-secondary);
+  --evo-ink-muted: var(--ink-muted);
+  --evo-border: var(--border-default);
+  --evo-border-subtle: var(--border-subtle);
+  --evo-border-strong: var(--border-strong);
+  --evo-accent: var(--accent-shutter, var(--accent-magnetic));
+  --evo-accent-hover: var(--accent-shutter-hover, var(--accent-magnetic-hover));
+  --evo-accent-soft: var(--accent-shutter-soft, var(--accent-magnetic-soft));
+  --evo-accent-border: var(--accent-shutter-border, var(--accent-magnetic-border));
+  --evo-emerald: var(--status-live, var(--accent-shield));
+  --evo-emerald-soft: var(--status-live-soft, var(--accent-shield-soft));
+  --evo-emerald-border: var(--status-live-border, var(--accent-shield-border));
+  --evo-amber: var(--accent-amber, var(--accent-ochre));
+  --evo-amber-soft: var(--accent-amber-soft, var(--accent-ochre-soft));
+  --evo-amber-border: var(--accent-amber-border, var(--accent-ochre-border));
+}
+
+/* Header Version & Wish Buttons */
+.evo-version-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--evo-border);
+  background: var(--evo-tray);
+  color: var(--evo-ink-sec);
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: all 140ms ease;
+}
+
+.evo-version-pill:hover {
+  border-color: var(--evo-accent);
+  color: var(--evo-accent);
+  background: var(--evo-accent-soft);
+}
+
+.evo-version-pill.has-update {
+  background: var(--evo-amber-soft);
+  border-color: var(--evo-amber-border);
+  color: var(--evo-amber);
+  font-weight: 700;
+}
+
+.evo-version-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.evo-wish-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid var(--evo-amber-border);
+  background: var(--evo-amber-soft);
+  color: var(--evo-amber);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: all 140ms ease;
+}
+
+.evo-wish-btn:hover {
+  background: var(--evo-amber);
+  border-color: var(--evo-amber);
+  color: #FFFFFF;
+}
+
+/* ShakeShelf compact sub-strip for radar + version check */
+.capsule-evo-subbar {
+  padding: 5px 14px;
+  background: var(--evo-surface-subtle);
+  border-bottom: 1px solid var(--evo-border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* Top Update Notification Banner */
+.evo-update-banner {
+  width: 100%;
+  padding: 7px 16px;
+  background: var(--evo-emerald-soft);
+  border-bottom: 1px solid var(--evo-emerald-border);
+  color: var(--evo-emerald);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: filter 140ms ease;
+}
+
+.evo-update-banner:hover {
+  filter: brightness(0.97);
+}
+
+.evo-update-banner-cta {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Evolution Modals (Update Modal & Wish Cabin Modal) */
+.evo-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 950;
+  background: var(--bg-backdrop);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.evo-modal-card {
+  width: 100%;
+  max-width: 460px;
+  max-height: calc(100vh - 36px);
+  overflow-y: auto;
+  background: var(--evo-surface);
+  border: 1px solid var(--evo-border);
+  border-radius: 16px;
+  box-shadow: var(--shadow-modal);
+  display: flex;
+  flex-direction: column;
+}
+
+.evo-modal-header {
+  padding: 16px 18px 12px;
+  border-bottom: 1px solid var(--evo-border-subtle);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.evo-modal-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--evo-ink);
+}
+
+.evo-modal-sub {
+  margin: 3px 0 0;
+  font-size: 12px;
+  color: var(--evo-ink-sec);
+}
+
+.evo-close-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  color: var(--evo-ink-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.evo-close-btn:hover {
+  background: var(--evo-tray);
+  color: var(--evo-ink);
+}
+
+.evo-modal-body {
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.evo-modal-footer {
+  padding: 12px 18px;
+  border-top: 1px solid var(--evo-border-subtle);
+  background: var(--evo-surface-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Update Changelog Box */
+.evo-version-compare-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  align-self: flex-start;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--evo-emerald-soft);
+  border: 1px solid var(--evo-emerald-border);
+  color: var(--evo-emerald);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.evo-changelog-box {
+  background: var(--evo-tray);
+  border: 1px solid var(--evo-border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--evo-ink);
+  white-space: pre-wrap;
+  max-height: 210px;
+  overflow-y: auto;
+}
+
+.evo-primary-cta {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--evo-accent);
+  background: var(--evo-accent);
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background-color 140ms ease, transform 90ms ease;
+}
+
+.evo-primary-cta:hover {
+  background: var(--evo-accent-hover);
+  border-color: var(--evo-accent-hover);
+}
+
+.evo-primary-cta:active {
+  transform: translateY(1px);
+}
+
+.evo-secondary-btn {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid var(--evo-border);
+  background: var(--evo-surface);
+  color: var(--evo-ink-sec);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.evo-secondary-btn:hover {
+  background: var(--evo-tray);
+  color: var(--evo-ink);
+}
+
+/* Wish / Bug Tabs & Inspiration Chips */
+.evo-type-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.evo-type-tab {
+  height: 35px;
+  border-radius: 9px;
+  border: 1px solid var(--evo-border);
+  background: var(--evo-surface-subtle);
+  color: var(--evo-ink-sec);
+  font-size: 12.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: all 130ms ease;
+}
+
+.evo-type-tab:hover {
+  border-color: var(--evo-border-strong);
+  color: var(--evo-ink);
+}
+
+.evo-type-tab.is-active {
+  background: var(--evo-ink);
+  border-color: var(--evo-ink);
+  color: var(--evo-surface);
+}
+
+.evo-wish-input {
+  width: 100%;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 9px;
+  border: 1px solid var(--evo-border);
+  background: var(--bg-input);
+  color: var(--evo-ink);
+  font-size: 13px;
+}
+
+.evo-wish-input:focus {
+  outline: none;
+  border-color: var(--evo-accent);
+}
+
+.evo-chips-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.evo-chips-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--evo-ink-muted);
+}
+
+.evo-chips-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.evo-chip {
+  height: 27px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--evo-border);
+  background: var(--evo-tray);
+  color: var(--evo-ink-sec);
+  font-size: 11.5px;
+  font-weight: 600;
+  transition: all 130ms ease;
+}
+
+.evo-chip:hover {
+  background: var(--evo-accent-soft);
+  border-color: var(--evo-accent-border);
+  color: var(--evo-accent);
+}
+
+.evo-url-preview {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--evo-ink-muted);
+  background: var(--evo-tray);
+  border: 1px solid var(--evo-border-subtle);
+  border-radius: 7px;
+  padding: 6px 9px;
+  word-break: break-all;
+  line-height: 1.45;
+}
