@@ -1,6 +1,6 @@
 /* ==========================================================================
-   Self-Evolution Center (v0.2.0) — Online Update Checker & Wish/Feedback Cabin
-   Shared Warm Editorial / Tactile Mica Styling (Zero Purple / Zero Neon)
+   Self-Evolution Center (v0.2.1 Apple HIG Craft) — Update Checker & Wish Cabin
+   4-Layer Liquid Glass Modals, Concentric Segmented Controls & Instant Press
    ========================================================================== */
 
 :root {
@@ -38,14 +38,24 @@
   color: var(--evo-ink-sec);
   font-size: 11.5px;
   font-weight: 600;
+  letter-spacing: 0.01em;
   white-space: nowrap;
-  transition: all 140ms ease;
+  box-shadow: inset 0 1px 0 0 var(--glass-specular-top);
+  transition:
+    transform 80ms var(--ease-apple-out),
+    background-color 140ms var(--ease-apple-out),
+    border-color 140ms var(--ease-apple-out),
+    color 140ms var(--ease-apple-out);
 }
 
 .evo-version-pill:hover {
   border-color: var(--evo-accent);
   color: var(--evo-accent);
   background: var(--evo-accent-soft);
+}
+
+.evo-version-pill:active {
+  transform: scale(0.96);
 }
 
 .evo-version-pill.has-update {
@@ -67,20 +77,30 @@
   gap: 5px;
   height: 30px;
   padding: 0 10px;
-  border-radius: 8px;
+  border-radius: 9px;
   border: 1px solid var(--evo-amber-border);
   background: var(--evo-amber-soft);
   color: var(--evo-amber);
   font-size: 12px;
   font-weight: 700;
+  letter-spacing: 0.006em;
   white-space: nowrap;
-  transition: all 140ms ease;
+  box-shadow: inset 0 1px 0 0 var(--glass-specular-top);
+  transition:
+    transform 80ms var(--ease-apple-out),
+    background-color 140ms var(--ease-apple-out),
+    border-color 140ms var(--ease-apple-out),
+    color 140ms var(--ease-apple-out);
 }
 
 .evo-wish-btn:hover {
   background: var(--evo-amber);
   border-color: var(--evo-amber);
   color: #FFFFFF;
+}
+
+.evo-wish-btn:active {
+  transform: scale(0.96);
 }
 
 /* ShakeShelf compact sub-strip for radar + version check */
@@ -95,12 +115,15 @@
   flex-shrink: 0;
 }
 
-/* Top Update Notification Banner */
+/* Top Update Notification Banner — 4-Layer Liquid Glass */
 .evo-update-banner {
   width: 100%;
   padding: 7px 16px;
   background: var(--evo-emerald-soft);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
   border-bottom: 1px solid var(--evo-emerald-border);
+  box-shadow: inset 0 1px 0 0 var(--glass-specular-top);
   color: var(--evo-emerald);
   display: flex;
   align-items: center;
@@ -110,11 +133,15 @@
   font-weight: 700;
   cursor: pointer;
   flex-shrink: 0;
-  transition: filter 140ms ease;
+  transition: transform 80ms var(--ease-apple-out), opacity 140ms var(--ease-apple-out);
 }
 
 .evo-update-banner:hover {
-  filter: brightness(0.97);
+  opacity: 0.92;
+}
+
+.evo-update-banner:active {
+  transform: scale(0.99);
 }
 
 .evo-update-banner-cta {
@@ -122,13 +149,12 @@
   text-underline-offset: 2px;
 }
 
-/* Evolution Modals (Update Modal & Wish Cabin Modal) */
+/* Evolution Modals — Clean Dim Scrim + 4-Layer Liquid Glass Sheet (Zero Glass-on-Glass) */
 .evo-modal-backdrop {
   position: fixed;
   inset: 0;
   z-index: 950;
   background: var(--bg-backdrop);
-  backdrop-filter: blur(3px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -140,10 +166,13 @@
   max-width: 460px;
   max-height: calc(100vh - 36px);
   overflow-y: auto;
-  background: var(--evo-surface);
-  border: 1px solid var(--evo-border);
-  border-radius: 16px;
-  box-shadow: var(--shadow-modal);
+  background: var(--glass-modal-fill);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid var(--glass-border-outer);
+  border-radius: 20px;
+  box-shadow: var(--glass-shadow-modal);
+  animation: modalRise 220ms var(--ease-apple-sheet);
   display: flex;
   flex-direction: column;
 }
@@ -159,8 +188,10 @@
 
 .evo-modal-title {
   margin: 0;
-  font-size: 16px;
+  font-size: 16.5px;
   font-weight: 700;
+  letter-spacing: -0.014em;
+  line-height: 1.25;
   color: var(--evo-ink);
 }
 
@@ -173,7 +204,7 @@
 .evo-close-btn {
   width: 28px;
   height: 28px;
-  border-radius: 6px;
+  border-radius: 8px;
   border: none;
   background: transparent;
   color: var(--evo-ink-muted);
@@ -181,11 +212,16 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  transition: transform 80ms var(--ease-apple-out), background-color 130ms var(--ease-apple-out), color 130ms var(--ease-apple-out);
 }
 
 .evo-close-btn:hover {
-  background: var(--evo-tray);
+  background: var(--segmented-track-bg);
   color: var(--evo-ink);
+}
+
+.evo-close-btn:active {
+  transform: scale(0.94);
 }
 
 .evo-modal-body {
@@ -198,7 +234,6 @@
 .evo-modal-footer {
   padding: 12px 18px;
   border-top: 1px solid var(--evo-border-subtle);
-  background: var(--evo-surface-subtle);
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -218,6 +253,7 @@
   border: 1px solid var(--evo-emerald-border);
   color: var(--evo-emerald);
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 12px;
   font-weight: 700;
 }
@@ -225,7 +261,7 @@
 .evo-changelog-box {
   background: var(--evo-tray);
   border: 1px solid var(--evo-border);
-  border-radius: 10px;
+  border-radius: 12px;
   padding: 12px 14px;
   font-size: 12.5px;
   line-height: 1.65;
@@ -239,17 +275,21 @@
   width: 100%;
   min-height: 40px;
   padding: 8px 14px;
-  border-radius: 10px;
+  border-radius: 12px;
   border: 1px solid var(--evo-accent);
   background: var(--evo-accent);
   color: #FFFFFF;
   font-size: 13px;
   font-weight: 700;
+  letter-spacing: -0.004em;
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.28),
+    0 2px 8px rgba(217, 93, 57, 0.24);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  transition: background-color 140ms ease, transform 90ms ease;
+  transition: transform 80ms var(--ease-apple-out), background-color 140ms var(--ease-apple-out);
 }
 
 .evo-primary-cta:hover {
@@ -258,18 +298,20 @@
 }
 
 .evo-primary-cta:active {
-  transform: translateY(1px);
+  transform: scale(0.97);
 }
 
 .evo-secondary-btn {
   height: 32px;
   padding: 0 12px;
-  border-radius: 8px;
+  border-radius: 9px;
   border: 1px solid var(--evo-border);
   background: var(--evo-surface);
   color: var(--evo-ink-sec);
   font-size: 12px;
   font-weight: 600;
+  box-shadow: var(--shadow-xs);
+  transition: transform 80ms var(--ease-apple-out), background-color 130ms var(--ease-apple-out), color 130ms var(--ease-apple-out);
 }
 
 .evo-secondary-btn:hover {
@@ -277,18 +319,26 @@
   color: var(--evo-ink);
 }
 
-/* Wish / Bug Tabs & Inspiration Chips */
+.evo-secondary-btn:active {
+  transform: scale(0.97);
+}
+
+/* Concentric Apple Segmented Control: outer 14px = inner 10px + 4px padding */
 .evo-type-tabs {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--segmented-track-bg);
+  border: 1px solid var(--evo-border-subtle);
 }
 
 .evo-type-tab {
-  height: 35px;
-  border-radius: 9px;
-  border: 1px solid var(--evo-border);
-  background: var(--evo-surface-subtle);
+  height: 34px;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
   color: var(--evo-ink-sec);
   font-size: 12.5px;
   font-weight: 700;
@@ -296,29 +346,37 @@
   align-items: center;
   justify-content: center;
   gap: 5px;
-  transition: all 130ms ease;
+  transition:
+    transform 80ms var(--ease-apple-out),
+    background-color 150ms var(--ease-apple-out),
+    color 150ms var(--ease-apple-out),
+    box-shadow 150ms var(--ease-apple-out);
 }
 
 .evo-type-tab:hover {
-  border-color: var(--evo-border-strong);
   color: var(--evo-ink);
 }
 
+.evo-type-tab:active {
+  transform: scale(0.97);
+}
+
 .evo-type-tab.is-active {
-  background: var(--evo-ink);
-  border-color: var(--evo-ink);
-  color: var(--evo-surface);
+  background: var(--segmented-pill-bg);
+  color: var(--evo-ink);
+  box-shadow: var(--segmented-pill-shadow);
 }
 
 .evo-wish-input {
   width: 100%;
   height: 38px;
   padding: 0 12px;
-  border-radius: 9px;
+  border-radius: 10px;
   border: 1px solid var(--evo-border);
   background: var(--bg-input);
   color: var(--evo-ink);
   font-size: 13px;
+  transition: border-color 140ms var(--ease-apple-out);
 }
 
 .evo-wish-input:focus {
@@ -335,6 +393,7 @@
 .evo-chips-label {
   font-size: 11.5px;
   font-weight: 600;
+  letter-spacing: 0.012em;
   color: var(--evo-ink-muted);
 }
 
@@ -346,7 +405,7 @@
 }
 
 .evo-chip {
-  height: 27px;
+  height: 28px;
   padding: 0 10px;
   border-radius: 999px;
   border: 1px solid var(--evo-border);
@@ -354,7 +413,12 @@
   color: var(--evo-ink-sec);
   font-size: 11.5px;
   font-weight: 600;
-  transition: all 130ms ease;
+  box-shadow: inset 0 1px 0 0 var(--glass-specular-top);
+  transition:
+    transform 80ms var(--ease-apple-out),
+    background-color 130ms var(--ease-apple-out),
+    border-color 130ms var(--ease-apple-out),
+    color 130ms var(--ease-apple-out);
 }
 
 .evo-chip:hover {
@@ -363,14 +427,19 @@
   color: var(--evo-accent);
 }
 
+.evo-chip:active {
+  transform: scale(0.96);
+}
+
 .evo-url-preview {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 11px;
+  letter-spacing: 0.01em;
   color: var(--evo-ink-muted);
   background: var(--evo-tray);
   border: 1px solid var(--evo-border-subtle);
-  border-radius: 7px;
-  padding: 6px 9px;
+  border-radius: 9px;
+  padding: 7px 10px;
   word-break: break-all;
-  line-height: 1.45;
+  line-height: 1.48;
 }

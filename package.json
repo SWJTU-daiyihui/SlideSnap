@@ -1,7 +1,7 @@
 {
   "name": "slidesnap",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "SlideSnap (咔嚓讲义) — 智能网课翻页抓拍与左图右笔记讲义生成工作台",
   "type": "module",
   "scripts": {

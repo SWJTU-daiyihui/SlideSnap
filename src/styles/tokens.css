@@ -1,5 +1,5 @@
 /* ==========================================================================
-   SlideSnap (咔嚓讲义) — Design Tokens
+   SlideSnap (咔嚓讲义) — Design Tokens (v0.2.1 Apple HIG & Liquid Glass Edition)
    Aesthetic: "Warm Paper Studio & Slate Filmroom"
    ========================================================================== */
 
@@ -15,19 +15,45 @@
   --bg-sheet-subtle: #FCFBF9;
   --bg-stage: #EAE5DC;
   --bg-input: #FFFFFF;
-  --bg-backdrop: rgba(24, 22, 19, 0.44);
+  --bg-backdrop: rgba(24, 22, 19, 0.42);
 
-  /* Ink & Typography */
+  /* 4-Layer Liquid Glass Chrome Materials (Warm Ivory Translucent Chrome) */
+  --glass-fill: rgba(255, 253, 250, 0.76);
+  --glass-dock-fill: rgba(245, 241, 234, 0.75);
+  --glass-modal-fill: rgba(255, 254, 251, 0.86);
+  --glass-specular-top: rgba(255, 255, 255, 0.86);
+  --glass-rim: rgba(255, 255, 255, 0.46);
+  --glass-border-outer: rgba(28, 27, 24, 0.085);
+  --glass-shadow-chrome:
+    inset 0 1px 0 0 var(--glass-specular-top),
+    inset 0 0 0 1px var(--glass-rim),
+    0 1px 2px rgba(28, 27, 24, 0.05),
+    0 10px 26px -8px rgba(28, 27, 24, 0.08);
+  --glass-shadow-modal:
+    inset 0 1px 0 0 var(--glass-specular-top),
+    inset 0 0 0 1px var(--glass-rim),
+    0 2px 6px rgba(28, 27, 24, 0.08),
+    0 24px 52px -10px rgba(28, 27, 24, 0.20);
+
+  /* Segmented Control Track & Active Pill */
+  --segmented-track-bg: rgba(28, 27, 24, 0.06);
+  --segmented-pill-bg: #FFFFFF;
+  --segmented-pill-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.92),
+    0 1px 3px rgba(28, 27, 24, 0.10),
+    0 2px 6px rgba(28, 27, 24, 0.05);
+
+  /* Ink & Typography (WCAG >= 4.5:1 body contrast) */
   --ink-primary: #1C1B18;
-  --ink-secondary: #534F48;
-  --ink-muted: #857F75;
-  --ink-faint: #ABA59B;
+  --ink-secondary: #4E4A43;
+  --ink-muted: #6E685F;
+  --ink-faint: #9B958B;
   --ink-on-accent: #FFFFFF;
 
   /* Hairlines & Borders */
-  --border-subtle: #EAE4DA;
+  --border-subtle: rgba(28, 27, 24, 0.065);
   --border-default: #DFD8CC;
-  --border-strong: #C9C0B1;
+  --border-strong: #C7BEB0;
   --border-focus: #D95D39;
 
   /* Primary Shutter Accent — Terracotta / Editorial Vermilion */
@@ -38,32 +64,41 @@
   --accent-shutter-border: #F2C5B6;
 
   /* Secondary Warm Ochre / Brass (Starred & Demo Experience) */
-  --accent-amber: #C67D19;
-  --accent-amber-hover: #AD6B11;
+  --accent-amber: #B87114;
+  --accent-amber-hover: #9E5F0D;
   --accent-amber-soft: #FDF3E1;
   --accent-amber-border: #EED09D;
 
   /* Semantic Status (Forest Emerald & Warm Red) */
-  --status-live: #257953;
-  --status-live-soft: #E6F4EC;
-  --status-live-border: #B7DFC9;
+  --status-live: #21724E;
+  --status-live-soft: rgba(230, 244, 236, 0.86);
+  --status-live-border: #B4DEC6;
 
-  --status-paused: #C67D19;
+  --status-paused: #B87114;
   --status-paused-soft: #FDF3E1;
 
-  --status-danger: #C43B2B;
+  --status-danger: #C23929;
   --status-danger-soft: #FDECE9;
   --status-danger-border: #F3C0B9;
 
   /* Tactile Contact-Sheet Shadows */
-  --shadow-xs: 0 1px 2px rgba(28, 27, 24, 0.04);
-  --shadow-sheet: 0 1px 3px rgba(28, 27, 24, 0.05), 0 6px 18px rgba(28, 27, 24, 0.045);
-  --shadow-card-active: 0 2px 6px rgba(217, 93, 57, 0.12), 0 8px 20px rgba(28, 27, 24, 0.07);
-  --shadow-modal: 0 12px 32px rgba(28, 27, 24, 0.14), 0 2px 8px rgba(28, 27, 24, 0.06);
-  --shadow-slide: 0 4px 16px rgba(28, 27, 24, 0.10), 0 1px 3px rgba(28, 27, 24, 0.08);
+  --shadow-xs:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.78),
+    0 1px 2px rgba(28, 27, 24, 0.05);
+  --shadow-sheet:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.88),
+    0 1px 3px rgba(28, 27, 24, 0.05),
+    0 10px 26px -8px rgba(28, 27, 24, 0.065);
+  --shadow-card-active:
+    0 2px 6px rgba(217, 93, 57, 0.14),
+    0 10px 24px -6px rgba(28, 27, 24, 0.09);
+  --shadow-modal: var(--glass-shadow-modal);
+  --shadow-slide:
+    0 4px 18px rgba(28, 27, 24, 0.11),
+    0 1px 3px rgba(28, 27, 24, 0.08);
 
   /* Paper Grain Opacity */
-  --grain-opacity: 0.026;
+  --grain-opacity: 0.024;
   --shutter-flash-color: rgba(255, 252, 245, 0.92);
 }
 
@@ -74,75 +109,117 @@
   --bg-canvas: #141517;
   --bg-tray: #1A1C1F;
   --bg-tray-hover: #23262B;
-  --bg-sheet: #1F2125;
+  --bg-sheet: #1F2126;
   --bg-sheet-subtle: #1B1D21;
   --bg-stage: #0F1012;
-  --bg-input: #17191C;
-  --bg-backdrop: rgba(6, 7, 8, 0.70);
+  --bg-input: #17191D;
+  --bg-backdrop: rgba(6, 7, 9, 0.66);
+
+  /* 4-Layer Liquid Glass Chrome Materials (Slate Darkroom Glass) */
+  --glass-fill: rgba(26, 28, 33, 0.76);
+  --glass-dock-fill: rgba(22, 24, 28, 0.76);
+  --glass-modal-fill: rgba(31, 33, 39, 0.84);
+  --glass-specular-top: rgba(255, 255, 255, 0.14);
+  --glass-rim: rgba(255, 255, 255, 0.08);
+  --glass-border-outer: rgba(255, 255, 255, 0.09);
+  --glass-shadow-chrome:
+    inset 0 1px 0 0 var(--glass-specular-top),
+    inset 0 0 0 1px var(--glass-rim),
+    0 1px 2px rgba(0, 0, 0, 0.34),
+    0 14px 32px -8px rgba(0, 0, 0, 0.42);
+  --glass-shadow-modal:
+    inset 0 1px 0 0 var(--glass-specular-top),
+    inset 0 0 0 1px var(--glass-rim),
+    0 4px 12px rgba(0, 0, 0, 0.44),
+    0 26px 56px -10px rgba(0, 0, 0, 0.68);
+
+  /* Segmented Control Track & Active Pill */
+  --segmented-track-bg: rgba(255, 255, 255, 0.065);
+  --segmented-pill-bg: #2B2E35;
+  --segmented-pill-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.16),
+    0 1px 3px rgba(0, 0, 0, 0.38);
 
   /* Ink & Typography */
   --ink-primary: #ECEAE4;
-  --ink-secondary: #B0ACA2;
-  --ink-muted: #7D7970;
-  --ink-faint: #56534C;
+  --ink-secondary: #B7B3A9;
+  --ink-muted: #938E84;
+  --ink-faint: #66625A;
   --ink-on-accent: #FFFFFF;
 
   /* Hairlines & Borders */
-  --border-subtle: #26292E;
-  --border-default: #2F3339;
-  --border-strong: #41464E;
+  --border-subtle: rgba(255, 255, 255, 0.075);
+  --border-default: #2F333A;
+  --border-strong: #434851;
   --border-focus: #E26A48;
 
   /* Primary Shutter Accent */
   --accent-shutter: #E06643;
   --accent-shutter-hover: #EB7654;
   --accent-shutter-active: #C95534;
-  --accent-shutter-soft: rgba(224, 102, 67, 0.15);
-  --accent-shutter-border: rgba(224, 102, 67, 0.36);
+  --accent-shutter-soft: rgba(224, 102, 67, 0.16);
+  --accent-shutter-border: rgba(224, 102, 67, 0.38);
 
   /* Secondary Warm Amber */
-  --accent-amber: #E5A23C;
-  --accent-amber-hover: #F0B152;
-  --accent-amber-soft: rgba(229, 162, 60, 0.14);
-  --accent-amber-border: rgba(229, 162, 60, 0.34);
+  --accent-amber: #E7A644;
+  --accent-amber-hover: #F0B45A;
+  --accent-amber-soft: rgba(231, 166, 68, 0.15);
+  --accent-amber-border: rgba(231, 166, 68, 0.36);
 
   /* Semantic Status (Darkroom Safe-Light Emerald & Amber) */
-  --status-live: #35B880;
-  --status-live-soft: rgba(53, 184, 128, 0.14);
-  --status-live-border: rgba(53, 184, 128, 0.32);
+  --status-live: #38BE85;
+  --status-live-soft: rgba(56, 190, 133, 0.16);
+  --status-live-border: rgba(56, 190, 133, 0.34);
 
-  --status-paused: #E5A23C;
-  --status-paused-soft: rgba(229, 162, 60, 0.15);
+  --status-paused: #E7A644;
+  --status-paused-soft: rgba(231, 166, 68, 0.15);
 
-  --status-danger: #E55B4B;
-  --status-danger-soft: rgba(229, 91, 75, 0.15);
-  --status-danger-border: rgba(229, 91, 75, 0.34);
+  --status-danger: #E86252;
+  --status-danger-soft: rgba(232, 98, 82, 0.16);
+  --status-danger-border: rgba(232, 98, 82, 0.36);
 
   /* Darkroom Shadows */
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.28);
-  --shadow-sheet: 0 2px 6px rgba(0, 0, 0, 0.34), 0 10px 24px rgba(0, 0, 0, 0.24);
-  --shadow-card-active: 0 2px 8px rgba(224, 102, 67, 0.20), 0 8px 20px rgba(0, 0, 0, 0.38);
-  --shadow-modal: 0 20px 48px rgba(0, 0, 0, 0.58), 0 4px 12px rgba(0, 0, 0, 0.36);
-  --shadow-slide: 0 8px 26px rgba(0, 0, 0, 0.48), 0 1px 4px rgba(0, 0, 0, 0.36);
+  --shadow-xs:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.08),
+    0 1px 2px rgba(0, 0, 0, 0.30);
+  --shadow-sheet:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.09),
+    0 2px 6px rgba(0, 0, 0, 0.34),
+    0 12px 28px -8px rgba(0, 0, 0, 0.32);
+  --shadow-card-active:
+    0 2px 8px rgba(224, 102, 67, 0.22),
+    0 10px 22px -6px rgba(0, 0, 0, 0.42);
+  --shadow-modal: var(--glass-shadow-modal);
+  --shadow-slide:
+    0 8px 26px rgba(0, 0, 0, 0.48),
+    0 1px 4px rgba(0, 0, 0, 0.36);
 
   /* Film Grain Opacity */
-  --grain-opacity: 0.032;
+  --grain-opacity: 0.030;
   --shutter-flash-color: rgba(245, 238, 225, 0.72);
 }
 
-/* Typography & Layout Primitives */
+/* ==========================================================================
+   SF / CJK Optical Typography, Concentric Radii & Apple Fluid Curves
+   ========================================================================== */
 :root {
-  --font-sans: "Plus Jakarta Sans", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: "JetBrains Mono", "SFMono-Regular", "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Plus Jakarta Sans", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --font-mono: "JetBrains Mono", "SF Mono", "SFMono-Regular", "Cascadia Mono", Consolas, "Liberation Mono", monospace;
 
+  /* Concentric Corner Radius Scale (R_outer = R_inner + padding) */
   --radius-xs: 6px;
   --radius-sm: 8px;
-  --radius-md: 11px;
-  --radius-lg: 14px;
+  --radius-md: 10px;
+  --radius-lg: 18px;
+  --radius-xl: 22px;
   --radius-pill: 999px;
 
-  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-snappy: cubic-bezier(0.2, 0, 0, 1);
+  /* Apple Fluid Physics Easing Curves (Critically damped & sheet curves) */
+  --ease-apple-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-apple-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-apple-inout: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-out-expo: var(--ease-apple-out);
+  --ease-snappy: var(--ease-apple-sheet);
 }
 
 *,
@@ -157,10 +234,35 @@ body {
   padding: 0;
   font-family: var(--font-sans);
   font-size: 14px;
-  line-height: 1.5;
+  line-height: 1.52;
+  letter-spacing: 0;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+}
+
+/* Prevent accidental chrome selection; preserve text selection on user content */
+header,
+nav,
+button,
+label,
+.status-badge,
+.telemetry-strip,
+.film-card-meta,
+.desk-toolbar {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+input,
+textarea,
+.ocr-drawer-body,
+.evo-changelog-box,
+.evo-url-preview,
+.export-result-path,
+.mini-a4-sheet {
+  user-select: text;
+  -webkit-user-select: text;
 }
 
 .tabular-nums {
@@ -205,38 +307,41 @@ select {
 button {
   cursor: pointer;
   user-select: none;
+  -webkit-user-select: none;
 }
 
 [hidden] {
   display: none !important;
 }
 
-/* Keyframes */
+/* ==========================================================================
+   Keyframes (Compositor-only transform & opacity; entrances from scale(0.95))
+   ========================================================================== */
 @keyframes statusPulse {
   0%, 100% {
     transform: scale(1);
     opacity: 1;
   }
   50% {
-    transform: scale(1.28);
-    opacity: 0.65;
+    transform: scale(1.25);
+    opacity: 0.66;
   }
 }
 
 @keyframes polaroidDevelop {
   0% {
     opacity: 0;
-    transform: translateY(-10px) scale(0.975);
+    transform: translate3d(0, -6px, 0) scale(0.95);
   }
   100% {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
 @keyframes shutterFlashAnim {
   0% {
-    opacity: 0.95;
+    opacity: 0.94;
   }
   100% {
     opacity: 0;
@@ -246,21 +351,87 @@ button {
 @keyframes modalRise {
   0% {
     opacity: 0;
-    transform: translateY(8px) scale(0.985);
+    transform: translate3d(0, 8px, 0) scale(0.95);
   }
   100% {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
 @keyframes toastSlideIn {
   0% {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translate3d(0, 8px, 0) scale(0.95);
   }
   100% {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+/* ==========================================================================
+   Mandatory Accessibility & System Preferences Fallbacks
+   ========================================================================== */
+@media (prefers-contrast: more) {
+  :root,
+  [data-theme="paper"] {
+    --border-subtle: #C7BEB0;
+    --border-default: #A69C8E;
+    --ink-muted: #4A463F;
+  }
+  [data-theme="filmroom"] {
+    --border-subtle: #4A505A;
+    --border-default: #636A76;
+    --ink-muted: #C2BEB4;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root,
+  [data-theme="paper"] {
+    --glass-fill: #FFFFFF;
+    --glass-dock-fill: #F2EEE7;
+    --glass-modal-fill: #FFFFFF;
+  }
+  [data-theme="filmroom"] {
+    --glass-fill: #1F2126;
+    --glass-dock-fill: #1A1C1F;
+    --glass-modal-fill: #1F2126;
+  }
+  .studio-header,
+  .control-dock,
+  .modal-panel,
+  .evo-modal-card,
+  .evo-update-banner,
+  .toast-card,
+  .picker-top-bar,
+  .picker-hud,
+  .browser-picker-hud {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    border-color: var(--border-default) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 120ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+  @keyframes polaroidDevelop {
+    from { opacity: 0; transform: none; }
+    to   { opacity: 1; transform: none; }
+  }
+  @keyframes modalRise {
+    from { opacity: 0; transform: none; }
+    to   { opacity: 1; transform: none; }
+  }
+  @keyframes toastSlideIn {
+    from { opacity: 0; transform: none; }
+    to   { opacity: 1; transform: none; }
   }
 }

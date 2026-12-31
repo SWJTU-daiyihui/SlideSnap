@@ -1,6 +1,6 @@
 [package]
 name = "slidesnap"
-version = "0.2.0"
+version = "0.2.1"
 description = "SlideSnap（咔嚓讲义）— 网课与会议 PPT 智能抓拍及双栏讲义导出工具"
 authors = ["SlideSnap Team"]
 edition = "2021"

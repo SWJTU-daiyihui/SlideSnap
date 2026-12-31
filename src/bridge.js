@@ -434,7 +434,7 @@ export const bridge = {
     if (isTauriRuntime()) {
       return await invoke('get_app_version');
     }
-    return '0.2.0';
+    return '0.2.1';
   },
 
   async openExternalUrl(url) {

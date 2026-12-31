@@ -33,7 +33,7 @@ body:
     attributes:
       label: "软件版本号"
       description: "可在软件顶部栏查看当前版本号"
-      value: "v0.2.0"
-      placeholder: "v0.2.0"
+      value: "v0.2.1"
+      placeholder: "v0.2.1"
     validations:
       required: true

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   SlideSnap (咔嚓讲义) — Main Studio Stylesheet
+   SlideSnap (咔嚓讲义) — Main Studio Stylesheet (v0.2.1 Apple HIG Craft)
    ========================================================================== */
 
 body.studio-body {
@@ -10,7 +10,7 @@ body.studio-body {
   display: flex;
   flex-direction: column;
   position: relative;
-  transition: background-color 220ms ease, color 220ms ease;
+  transition: background-color 220ms var(--ease-apple-out), color 220ms var(--ease-apple-out);
 }
 
 /* Tactile Organic Paper / Film Grain Surface (No grid lines, no mesh) */
@@ -35,75 +35,83 @@ body.studio-body::before {
 }
 
 .shutter-flash.is-flashing {
-  animation: shutterFlashAnim 230ms var(--ease-out-expo) forwards;
+  animation: shutterFlashAnim 220ms var(--ease-apple-out) forwards;
 }
 
 /* ==========================================================================
-   1. Header Bar
+   1. Header Bar — 4-Layer Liquid Glass Functional Chrome
    ========================================================================== */
 .studio-header {
   height: 58px;
   min-height: 58px;
-  padding: 0 18px;
-  background: var(--bg-sheet);
-  border-bottom: 1px solid var(--border-default);
+  padding: 0 14px;
+  background: var(--glass-fill);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: 1px solid var(--glass-border-outer);
+  box-shadow: var(--glass-shadow-chrome);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
-  z-index: 20;
+  gap: 10px;
+  z-index: 25;
 }
 
 .header-left {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 10px;
   min-width: 0;
+  overflow: hidden;
   flex: 1 1 auto;
 }
 
 .brand-mark {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   flex-shrink: 0;
 }
 
 .brand-emblem {
-  width: 32px;
-  height: 32px;
+  width: 31px;
+  height: 31px;
   border-radius: 9px;
   background: var(--accent-shutter);
   color: #FFFFFF;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 2px 6px rgba(217, 93, 57, 0.24);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.36),
+    0 2px 6px rgba(217, 93, 57, 0.26);
 }
 
 .brand-title-group {
   display: flex;
   align-items: baseline;
-  gap: 6px;
+  gap: 5px;
 }
 
 .brand-h1 {
   margin: 0;
   font-size: 16px;
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.015em;
+  line-height: 1.22;
   color: var(--ink-primary);
 }
 
 .brand-cn {
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 600;
+  letter-spacing: 0.012em;
   color: var(--ink-muted);
 }
 
 .header-divider {
   width: 1px;
-  height: 20px;
+  height: 18px;
   background: var(--border-default);
   flex-shrink: 0;
 }
@@ -113,27 +121,30 @@ body.studio-body::before {
   display: flex;
   align-items: center;
   gap: 6px;
-  min-width: 140px;
-  max-width: 310px;
+  min-width: 0;
+  max-width: 300px;
   flex: 1 1 auto;
+  overflow: hidden;
   position: relative;
 }
 
 .course-title-input {
   width: 100%;
+  min-width: 0;
   border: 1px solid transparent;
   background: transparent;
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-sm);
   padding: 5px 8px;
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 600;
+  letter-spacing: -0.006em;
   color: var(--ink-primary);
-  transition: background-color 140ms ease, border-color 140ms ease;
   text-overflow: ellipsis;
+  transition: background-color 140ms var(--ease-apple-out), border-color 140ms var(--ease-apple-out);
 }
 
 .course-title-input:hover {
-  background: var(--bg-tray);
+  background: var(--segmented-track-bg);
   border-color: var(--border-subtle);
 }
 
@@ -147,7 +158,7 @@ body.studio-body::before {
 .header-center {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex-shrink: 0;
 }
 
@@ -157,12 +168,14 @@ body.studio-body::before {
   gap: 7px;
   padding: 4px 11px;
   border-radius: var(--radius-pill);
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 600;
+  letter-spacing: 0.01em;
   background: var(--bg-tray);
   color: var(--ink-secondary);
   border: 1px solid var(--border-default);
-  transition: all 180ms ease;
+  box-shadow: inset 0 1px 0 0 var(--glass-specular-top);
+  transition: background-color 180ms var(--ease-apple-out), border-color 180ms var(--ease-apple-out), color 180ms var(--ease-apple-out);
 }
 
 .status-dot {
@@ -180,7 +193,7 @@ body.studio-body::before {
 
 .status-badge[data-status="capturing"] .status-dot {
   background: var(--status-live);
-  animation: statusPulse 1.6s ease-in-out infinite;
+  animation: statusPulse 1.6s var(--ease-apple-inout) infinite;
 }
 
 .status-badge[data-status="paused"] {
@@ -199,9 +212,11 @@ body.studio-body::before {
   gap: 8px;
   padding: 4px 12px;
   border-radius: var(--radius-pill);
-  background: var(--bg-tray);
+  background: var(--segmented-track-bg);
   border: 1px solid var(--border-subtle);
   font-size: 12px;
+  letter-spacing: 0.008em;
+  font-variant-numeric: tabular-nums;
   color: var(--ink-secondary);
 }
 
@@ -240,7 +255,7 @@ body.studio-body::before {
 }
 
 /* ==========================================================================
-   Buttons & Tactile Controls
+   Buttons & Instant pointerdown Tactile Press Controls
    ========================================================================== */
 .btn {
   display: inline-flex;
@@ -249,15 +264,21 @@ body.studio-body::before {
   gap: 6px;
   height: 34px;
   padding: 0 12px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   border: 1px solid var(--border-default);
   background: var(--bg-sheet);
   color: var(--ink-primary);
   font-size: 13px;
   font-weight: 600;
+  letter-spacing: -0.006em;
   white-space: nowrap;
   box-shadow: var(--shadow-xs);
-  transition: background-color 140ms ease, border-color 140ms ease, transform 90ms ease, box-shadow 140ms ease;
+  transition:
+    transform 80ms var(--ease-apple-out),
+    background-color 140ms var(--ease-apple-out),
+    border-color 140ms var(--ease-apple-out),
+    box-shadow 140ms var(--ease-apple-out),
+    opacity 140ms var(--ease-apple-out);
 }
 
 .btn:hover:not(:disabled) {
@@ -266,7 +287,7 @@ body.studio-body::before {
 }
 
 .btn:active:not(:disabled) {
-  transform: translateY(1px);
+  transform: scale(0.97);
 }
 
 .btn:disabled {
@@ -283,7 +304,7 @@ body.studio-body::before {
 }
 
 .btn-ghost:hover:not(:disabled) {
-  background: var(--bg-tray);
+  background: var(--segmented-track-bg);
   border-color: var(--border-subtle);
   color: var(--ink-primary);
 }
@@ -292,7 +313,10 @@ body.studio-body::before {
   background: var(--accent-shutter);
   border-color: var(--accent-shutter);
   color: var(--ink-on-accent);
-  box-shadow: 0 1px 2px rgba(28, 27, 24, 0.10), 0 3px 8px rgba(217, 93, 57, 0.22);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.28),
+    0 1px 2px rgba(28, 27, 24, 0.10),
+    0 4px 10px -2px rgba(217, 93, 57, 0.26);
 }
 
 .btn-shutter:hover:not(:disabled) {
@@ -302,16 +326,20 @@ body.studio-body::before {
 
 .btn-shutter:active:not(:disabled) {
   background: var(--accent-shutter-active);
+  transform: scale(0.97);
 }
 
 .btn-ink {
   background: var(--ink-primary);
   border-color: var(--ink-primary);
   color: var(--bg-sheet);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.16),
+    0 2px 6px rgba(28, 27, 24, 0.14);
 }
 
 .btn-ink:hover:not(:disabled) {
-  opacity: 0.90;
+  opacity: 0.91;
   background: var(--ink-primary);
   border-color: var(--ink-primary);
 }
@@ -321,6 +349,7 @@ body.studio-body::before {
   border-color: var(--accent-amber-border);
   color: var(--accent-amber);
   font-weight: 700;
+  box-shadow: inset 0 1px 0 0 var(--glass-specular-top);
 }
 
 .btn-demo:hover:not(:disabled) {
@@ -348,28 +377,34 @@ body.studio-body::before {
   padding: 0 5px;
   border-radius: var(--radius-pill);
   font-size: 11px;
+  letter-spacing: 0.01em;
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
-  background: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.22);
 }
 
 .btn-ink .btn-badge {
-  background: rgba(128, 128, 128, 0.25);
+  background: rgba(128, 128, 128, 0.26);
 }
 
 /* ==========================================================================
-   2. Control Dock
+   2. Control Dock — 4-Layer Liquid Glass Functional Bar
    ========================================================================== */
 .control-dock {
-  padding: 10px 18px;
-  background: var(--bg-tray);
-  border-bottom: 1px solid var(--border-default);
+  padding: 9px 18px;
+  background: var(--glass-dock-fill);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: 1px solid var(--glass-border-outer);
+  box-shadow:
+    inset 0 1px 0 0 var(--glass-specular-top),
+    0 1px 2px rgba(28, 27, 24, 0.04);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
-  z-index: 15;
+  z-index: 20;
 }
 
 .dock-group {
@@ -382,12 +417,13 @@ body.studio-body::before {
 .region-pill-dim {
   display: inline-block;
   padding: 1px 6px;
-  border-radius: 5px;
+  border-radius: 6px;
   background: var(--bg-tray);
   border: 1px solid var(--border-subtle);
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   font-size: 11.5px;
+  letter-spacing: 0.01em;
   color: var(--ink-secondary);
 }
 
@@ -399,17 +435,18 @@ body.studio-body::before {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 5px 11px;
+  padding: 5px 12px;
   border-radius: var(--radius-pill);
   background: var(--accent-amber-soft);
   border: 1px solid var(--accent-amber-border);
   color: var(--accent-amber);
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 600;
+  letter-spacing: 0.008em;
 }
 
 /* ==========================================================================
-   3. Main Split Workspace
+   3. Main Split Workspace (Opaque Reading & Authoring Surfaces — Never Blurred)
    ========================================================================== */
 .workspace-root {
   flex: 1 1 auto;
@@ -419,7 +456,7 @@ body.studio-body::before {
   overflow: hidden;
 }
 
-/* Empty State — Clean 3-Step Editorial Onboarding Sheet (Flat, non-nested) */
+/* Empty State — Concentric Editorial Sheet (padding 36px + inner 12px) */
 .empty-onboarding {
   flex: 1 1 auto;
   display: flex;
@@ -434,39 +471,42 @@ body.studio-body::before {
   max-width: 760px;
   background: var(--bg-sheet);
   border: 1px solid var(--border-default);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   box-shadow: var(--shadow-sheet);
   padding: 36px 40px;
 }
 
 .onboarding-eyebrow {
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--accent-shutter);
   margin-bottom: 8px;
 }
 
 .onboarding-title {
-  margin: 0 0 8px 0;
-  font-size: 22px;
+  margin: 0 0 10px 0;
+  font-size: 23px;
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.022em;
+  line-height: 1.22;
   color: var(--ink-primary);
 }
 
 .onboarding-subtitle {
   margin: 0 0 28px 0;
   font-size: 14px;
+  line-height: 1.56;
+  letter-spacing: 0;
   color: var(--ink-secondary);
-  max-width: 600px;
+  max-width: 610px;
 }
 
 .onboarding-steps {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
+  gap: 22px;
   padding: 22px 0;
   border-top: 1px solid var(--border-subtle);
   border-bottom: 1px solid var(--border-subtle);
@@ -481,20 +521,23 @@ body.studio-body::before {
 
 .step-num {
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
   font-weight: 700;
+  letter-spacing: 0.02em;
   color: var(--accent-shutter);
 }
 
 .step-heading {
   font-size: 14.5px;
   font-weight: 700;
+  letter-spacing: -0.008em;
   color: var(--ink-primary);
 }
 
 .step-desc {
-  font-size: 12.5px;
-  line-height: 1.55;
+  font-size: 13px;
+  line-height: 1.54;
   color: var(--ink-secondary);
 }
 
@@ -506,15 +549,17 @@ body.studio-body::before {
 }
 
 .btn-lg {
-  height: 40px;
+  height: 42px;
   padding: 0 18px;
   font-size: 14px;
-  border-radius: var(--radius-md);
+  letter-spacing: -0.006em;
+  border-radius: 12px;
 }
 
 .onboarding-footnote {
-  margin-top: 16px;
+  margin-top: 18px;
   font-size: 12px;
+  letter-spacing: 0.01em;
   color: var(--ink-muted);
   display: flex;
   align-items: center;
@@ -532,7 +577,7 @@ body.studio-body::before {
 }
 
 /* ==========================================================================
-   3A. Left Filmstrip Column
+   3A. Left Filmstrip Column (Concentric Polaroid Contact Cards)
    ========================================================================== */
 .filmstrip-column {
   background: var(--bg-tray);
@@ -565,14 +610,15 @@ body.studio-body::before {
 
 .search-input {
   width: 100%;
-  height: 33px;
+  height: 34px;
   padding: 0 28px 0 32px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   border: 1px solid var(--border-default);
   background: var(--bg-input);
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--ink-primary);
-  transition: border-color 140ms ease;
+  box-shadow: inset 0 1px 2px rgba(28, 27, 24, 0.03);
+  transition: border-color 140ms var(--ease-apple-out);
 }
 
 .search-input::placeholder {
@@ -587,8 +633,8 @@ body.studio-body::before {
 .search-clear-btn {
   position: absolute;
   right: 6px;
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   border: none;
   background: transparent;
   color: var(--ink-muted);
@@ -597,6 +643,7 @@ body.studio-body::before {
   align-items: center;
   justify-content: center;
   padding: 0;
+  transition: transform 80ms var(--ease-apple-out), background-color 120ms var(--ease-apple-out);
 }
 
 .search-clear-btn:hover {
@@ -604,36 +651,54 @@ body.studio-body::before {
   color: var(--ink-primary);
 }
 
+.search-clear-btn:active {
+  transform: scale(0.94);
+}
+
+/* Apple Segmented Control: outer radius 11px = inner 8px + 3px padding */
 .filter-pills {
-  display: flex;
-  align-items: center;
-  gap: 6px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 11px;
+  background: var(--segmented-track-bg);
+  border: 1px solid var(--border-subtle);
 }
 
 .filter-pill {
-  height: 27px;
+  height: 28px;
   padding: 0 10px;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--border-default);
-  background: var(--bg-sheet);
+  border-radius: 8px;
+  border: none;
+  background: transparent;
   color: var(--ink-secondary);
   font-size: 12px;
   font-weight: 600;
+  letter-spacing: 0.008em;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 4px;
-  transition: all 140ms ease;
+  transition:
+    transform 80ms var(--ease-apple-out),
+    background-color 150ms var(--ease-apple-out),
+    color 150ms var(--ease-apple-out),
+    box-shadow 150ms var(--ease-apple-out);
 }
 
 .filter-pill:hover {
-  border-color: var(--border-strong);
   color: var(--ink-primary);
 }
 
+.filter-pill:active {
+  transform: scale(0.97);
+}
+
 .filter-pill.is-active {
-  background: var(--ink-primary);
-  border-color: var(--ink-primary);
-  color: var(--bg-sheet);
+  background: var(--segmented-pill-bg);
+  color: var(--ink-primary);
+  box-shadow: var(--segmented-pill-shadow);
 }
 
 .filmstrip-list {
@@ -645,27 +710,34 @@ body.studio-body::before {
   gap: 11px;
 }
 
-/* Polaroid / Contact-Sheet Slide Card */
+/* Concentric Polaroid Card: outer 17px = inner 8px thumb + 9px padding */
 .film-card {
   background: var(--bg-sheet);
   border: 1px solid var(--border-default);
-  border-radius: var(--radius-md);
+  border-radius: 17px;
   padding: 9px;
   box-shadow: var(--shadow-xs);
   cursor: pointer;
   display: flex;
   flex-direction: column;
   gap: 7px;
-  transition: border-color 140ms ease, box-shadow 140ms ease, transform 140ms ease;
+  transition:
+    transform 120ms var(--ease-apple-out),
+    border-color 140ms var(--ease-apple-out),
+    box-shadow 140ms var(--ease-apple-out);
 }
 
 .film-card.is-new {
-  animation: polaroidDevelop 340ms var(--ease-out-expo);
+  animation: polaroidDevelop 320ms var(--ease-apple-sheet);
 }
 
 .film-card:hover {
   border-color: var(--border-strong);
-  transform: translateY(-1px);
+  transform: translate3d(0, -1px, 0);
+}
+
+.film-card:active {
+  transform: scale(0.98);
 }
 
 .film-card.is-selected {
@@ -678,6 +750,7 @@ body.studio-body::before {
   align-items: center;
   justify-content: space-between;
   font-size: 11.5px;
+  letter-spacing: 0.01em;
 }
 
 .film-card-badges {
@@ -691,7 +764,7 @@ body.studio-body::before {
   font-variant-numeric: tabular-nums;
   font-weight: 700;
   padding: 1px 6px;
-  border-radius: 4px;
+  border-radius: 5px;
   background: var(--bg-tray);
   color: var(--ink-primary);
 }
@@ -729,7 +802,7 @@ body.studio-body::before {
 .film-thumb-frame {
   width: 100%;
   aspect-ratio: 16 / 9;
-  border-radius: 6px;
+  border-radius: 8px;
   overflow: hidden;
   background: var(--bg-stage);
   border: 1px solid var(--border-subtle);
@@ -746,6 +819,7 @@ body.studio-body::before {
 .film-card-title {
   font-size: 12.5px;
   font-weight: 600;
+  letter-spacing: -0.004em;
   color: var(--ink-primary);
   white-space: nowrap;
   overflow: hidden;
@@ -803,9 +877,10 @@ body.studio-body::before {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   font-weight: 700;
-  font-size: 12.5px;
+  font-size: 12px;
+  letter-spacing: 0.01em;
   padding: 3px 9px;
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-sm);
   background: var(--accent-shutter-soft);
   color: var(--accent-shutter);
   border: 1px solid var(--accent-shutter-border);
@@ -813,15 +888,18 @@ body.studio-body::before {
 
 .desk-timestamp-text {
   font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
   color: var(--ink-secondary);
 }
 
 .desk-dhash-chip {
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 11px;
+  letter-spacing: 0.012em;
   color: var(--ink-muted);
   padding: 2px 7px;
-  border-radius: 4px;
+  border-radius: 5px;
   background: var(--bg-tray);
   border: 1px solid var(--border-subtle);
 }
@@ -838,12 +916,12 @@ body.studio-body::before {
   color: var(--accent-amber);
 }
 
-/* Crisp Slide Preview Mat */
+/* Concentric Slide Stage Mat: outer 22px = inner 10px frame + 12px padding */
 .slide-stage-mat {
   background: var(--bg-stage);
   border: 1px solid var(--border-default);
-  border-radius: var(--radius-lg);
-  padding: 14px;
+  border-radius: 22px;
+  padding: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -854,7 +932,7 @@ body.studio-body::before {
   width: 100%;
   max-height: 370px;
   aspect-ratio: 16 / 9;
-  border-radius: var(--radius-sm);
+  border-radius: 10px;
   overflow: hidden;
   box-shadow: var(--shadow-slide);
   background: #FFFFFF;
@@ -872,11 +950,11 @@ body.studio-body::before {
   background: #FFFFFF;
 }
 
-/* Editorial Note & OCR Sheet */
+/* Concentric Editorial Sheet: outer 22px wrapping 10px inner controls */
 .editorial-sheet {
   background: var(--bg-sheet);
   border: 1px solid var(--border-default);
-  border-radius: var(--radius-lg);
+  border-radius: 22px;
   box-shadow: var(--shadow-sheet);
   padding: 18px 20px 20px;
   display: flex;
@@ -902,34 +980,36 @@ body.studio-body::before {
   font-size: 12px;
   font-weight: 700;
   color: var(--ink-muted);
-  letter-spacing: 0.02em;
+  letter-spacing: 0.012em;
 }
 
 .ocr-badge {
   font-size: 11px;
   font-weight: 600;
+  letter-spacing: 0.012em;
   color: var(--ink-secondary);
   background: var(--bg-tray);
   border: 1px solid var(--border-subtle);
-  padding: 1px 7px;
+  padding: 2px 8px;
   border-radius: var(--radius-pill);
 }
 
 .ppt-title-input {
   width: 100%;
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--border-default);
   background: var(--bg-sheet-subtle);
-  border-radius: var(--radius-sm);
+  border-radius: 10px;
   padding: 8px 12px;
   font-size: 16.5px;
   font-weight: 700;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.014em;
+  line-height: 1.3;
   color: var(--ink-primary);
-  transition: border-color 140ms ease, background-color 140ms ease;
+  transition: border-color 140ms var(--ease-apple-out), background-color 140ms var(--ease-apple-out);
 }
 
 .ppt-title-input:hover {
-  border-color: var(--border-default);
+  border-color: var(--border-strong);
 }
 
 .ppt-title-input:focus {
@@ -941,7 +1021,7 @@ body.studio-body::before {
 /* Collapsible Windows Native Offline OCR Drawer */
 .ocr-drawer {
   border: 1px solid var(--border-default);
-  border-radius: var(--radius-sm);
+  border-radius: 10px;
   background: var(--bg-tray);
   overflow: hidden;
 }
@@ -957,7 +1037,7 @@ body.studio-body::before {
 .ocr-drawer-toggle {
   border: none;
   background: transparent;
-  padding: 0;
+  padding: 2px 0;
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -965,14 +1045,19 @@ body.studio-body::before {
   font-weight: 600;
   color: var(--ink-secondary);
   text-align: left;
+  transition: transform 80ms var(--ease-apple-out), color 130ms var(--ease-apple-out);
 }
 
 .ocr-drawer-toggle:hover {
   color: var(--ink-primary);
 }
 
+.ocr-drawer-toggle:active {
+  transform: scale(0.98);
+}
+
 .ocr-chevron {
-  transition: transform 160ms ease;
+  transition: transform 180ms var(--ease-apple-out);
 }
 
 .ocr-drawer.is-open .ocr-chevron {
@@ -980,18 +1065,19 @@ body.studio-body::before {
 }
 
 .btn-xs {
-  height: 25px;
-  padding: 0 9px;
+  height: 27px;
+  padding: 0 10px;
   font-size: 11.5px;
-  border-radius: 5px;
+  letter-spacing: 0.008em;
+  border-radius: 7px;
 }
 
 .ocr-drawer-body {
   padding: 10px 12px;
   border-top: 1px solid var(--border-default);
   background: var(--bg-sheet-subtle);
-  font-size: 12.5px;
-  line-height: 1.65;
+  font-size: 13px;
+  line-height: 1.62;
   color: var(--ink-secondary);
   white-space: pre-wrap;
   max-height: 140px;
@@ -1015,6 +1101,7 @@ body.studio-body::before {
 
 .save-status-text {
   font-size: 11.5px;
+  letter-spacing: 0.01em;
   color: var(--ink-muted);
 }
 
@@ -1026,15 +1113,20 @@ body.studio-body::before {
 }
 
 .tag-chip {
-  height: 26px;
-  padding: 0 10px;
+  height: 28px;
+  padding: 0 11px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--border-default);
   background: var(--bg-sheet-subtle);
   color: var(--ink-secondary);
   font-size: 12px;
   font-weight: 600;
-  transition: all 130ms ease;
+  box-shadow: inset 0 1px 0 0 var(--glass-specular-top);
+  transition:
+    transform 80ms var(--ease-apple-out),
+    background-color 130ms var(--ease-apple-out),
+    border-color 130ms var(--ease-apple-out),
+    color 130ms var(--ease-apple-out);
 }
 
 .tag-chip:hover {
@@ -1043,18 +1135,23 @@ body.studio-body::before {
   color: var(--accent-shutter);
 }
 
+.tag-chip:active {
+  transform: scale(0.96);
+}
+
 .note-textarea {
   width: 100%;
   min-height: 158px;
   resize: vertical;
   padding: 12px 14px;
-  border-radius: var(--radius-sm);
+  border-radius: 10px;
   border: 1px solid var(--border-default);
   background: var(--bg-input);
   font-size: 14px;
-  line-height: 1.7;
+  line-height: 1.68;
+  letter-spacing: 0;
   color: var(--ink-primary);
-  transition: border-color 140ms ease;
+  transition: border-color 140ms var(--ease-apple-out);
 }
 
 .note-textarea::placeholder {
@@ -1067,13 +1164,12 @@ body.studio-body::before {
 }
 
 /* ==========================================================================
-   4. Modals (Settings, Export, Lightbox Zoom, Browser Picker Simulator)
+   4. Modals — 4-Layer Liquid Glass Sheet over Clean Dim Scrim (No Glass-on-Glass)
    ========================================================================== */
 .modal-backdrop {
   position: fixed;
   inset: 0;
   background: var(--bg-backdrop);
-  backdrop-filter: blur(3px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1086,11 +1182,13 @@ body.studio-body::before {
   max-width: 540px;
   max-height: calc(100vh - 44px);
   overflow-y: auto;
-  background: var(--bg-sheet);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-modal);
-  animation: modalRise 180ms var(--ease-out-expo);
+  background: var(--glass-modal-fill);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid var(--glass-border-outer);
+  border-radius: 20px;
+  box-shadow: var(--glass-shadow-modal);
+  animation: modalRise 220ms var(--ease-apple-sheet);
   display: flex;
   flex-direction: column;
 }
@@ -1110,8 +1208,10 @@ body.studio-body::before {
 
 .modal-title {
   margin: 0;
-  font-size: 17px;
+  font-size: 17.5px;
   font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
   color: var(--ink-primary);
 }
 
@@ -1124,7 +1224,7 @@ body.studio-body::before {
 .modal-close-btn {
   width: 30px;
   height: 30px;
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-sm);
   border: none;
   background: transparent;
   color: var(--ink-muted);
@@ -1132,11 +1232,16 @@ body.studio-body::before {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  transition: transform 80ms var(--ease-apple-out), background-color 130ms var(--ease-apple-out), color 130ms var(--ease-apple-out);
 }
 
 .modal-close-btn:hover {
-  background: var(--bg-tray);
+  background: var(--segmented-track-bg);
   color: var(--ink-primary);
+}
+
+.modal-close-btn:active {
+  transform: scale(0.94);
 }
 
 .modal-body {
@@ -1149,7 +1254,6 @@ body.studio-body::before {
 .modal-footer {
   padding: 13px 22px;
   border-top: 1px solid var(--border-subtle);
-  background: var(--bg-sheet-subtle);
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -1180,6 +1284,7 @@ body.studio-body::before {
 .setting-name {
   font-size: 14px;
   font-weight: 600;
+  letter-spacing: -0.006em;
   color: var(--ink-primary);
 }
 
@@ -1188,7 +1293,7 @@ body.studio-body::before {
   font-variant-numeric: tabular-nums;
   font-size: 12px;
   font-weight: 600;
-  padding: 2px 8px;
+  padding: 2px 9px;
   border-radius: var(--radius-pill);
   background: var(--bg-tray);
   color: var(--accent-shutter);
@@ -1197,7 +1302,7 @@ body.studio-body::before {
 .setting-desc {
   font-size: 12.5px;
   color: var(--ink-secondary);
-  line-height: 1.5;
+  line-height: 1.52;
 }
 
 .range-slider {
@@ -1210,6 +1315,8 @@ body.studio-body::before {
   display: flex;
   justify-content: space-between;
   font-size: 11.5px;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
   color: var(--ink-muted);
 }
 
@@ -1239,7 +1346,7 @@ body.studio-body::before {
   inset: 0;
   border-radius: var(--radius-pill);
   background: var(--border-strong);
-  transition: background-color 160ms ease;
+  transition: background-color 160ms var(--ease-apple-out);
   cursor: pointer;
 }
 
@@ -1253,7 +1360,7 @@ body.studio-body::before {
   border-radius: 50%;
   background: #FFFFFF;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
-  transition: transform 160ms var(--ease-snappy);
+  transition: transform 180ms var(--ease-apple-sheet);
 }
 
 .switch-toggle input:checked + .switch-track {
@@ -1261,7 +1368,7 @@ body.studio-body::before {
 }
 
 .switch-toggle input:checked + .switch-track::after {
-  transform: translateX(18px);
+  transform: translate3d(18px, 0, 0);
 }
 
 .switch-toggle input:focus-visible + .switch-track {
@@ -1270,13 +1377,13 @@ body.studio-body::before {
 }
 
 /* ==========================================================================
-   Export Modal: Live "左图右笔记" Visual Handout Preview + 3 Export Cards
+   Export Modal: Opaque A4 Preview + 3 Tactile Concentric Export Cards
    ========================================================================== */
 .handout-preview-box {
   background: var(--bg-tray);
   border: 1px solid var(--border-default);
-  border-radius: var(--radius-md);
-  padding: 14px 16px;
+  border-radius: 16px;
+  padding: 12px 14px;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -1288,6 +1395,7 @@ body.studio-body::before {
   justify-content: space-between;
   font-size: 12px;
   font-weight: 600;
+  letter-spacing: 0.008em;
   color: var(--ink-secondary);
 }
 
@@ -1295,7 +1403,7 @@ body.studio-body::before {
   background: #FFFFFF;
   color: #1C1B18;
   border: 1px solid #DFD8CC;
-  border-radius: 7px;
+  border-radius: 8px;
   padding: 14px 16px;
   box-shadow: 0 2px 10px rgba(28, 27, 24, 0.08);
   display: flex;
@@ -1314,13 +1422,16 @@ body.studio-body::before {
 .mini-a4-title {
   font-size: 13px;
   font-weight: 700;
+  letter-spacing: -0.006em;
   color: #1C1B18;
 }
 
 .mini-a4-meta {
   font-family: var(--font-mono);
-  font-size: 10.5px;
-  color: #6B665E;
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  letter-spacing: 0.012em;
+  color: #5E5951;
 }
 
 .mini-a4-row {
@@ -1340,7 +1451,7 @@ body.studio-body::before {
 .mini-a4-thumb {
   width: 100%;
   aspect-ratio: 16 / 9;
-  border-radius: 4px;
+  border-radius: 5px;
   border: 1px solid #E5DFD5;
   object-fit: cover;
   display: block;
@@ -1365,8 +1476,8 @@ body.studio-body::before {
 
 .mini-a4-slide-body {
   font-size: 11.5px;
-  color: #534F48;
-  line-height: 1.45;
+  color: #4E4A43;
+  line-height: 1.48;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -1384,19 +1495,27 @@ body.studio-body::before {
   text-align: left;
   background: var(--bg-sheet);
   border: 1px solid var(--border-default);
-  border-radius: var(--radius-md);
+  border-radius: 14px;
   padding: 15px;
+  box-shadow: var(--shadow-xs);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   gap: 12px;
-  transition: border-color 140ms ease, transform 140ms ease, box-shadow 140ms ease;
+  transition:
+    transform 80ms var(--ease-apple-out),
+    border-color 140ms var(--ease-apple-out),
+    box-shadow 140ms var(--ease-apple-out);
 }
 
 .export-format-card:hover:not(:disabled) {
   border-color: var(--accent-shutter);
-  transform: translateY(-2px);
+  transform: translate3d(0, -2px, 0);
   box-shadow: var(--shadow-card-active);
+}
+
+.export-format-card:active:not(:disabled) {
+  transform: scale(0.97);
 }
 
 .export-card-top {
@@ -1413,10 +1532,11 @@ body.studio-body::before {
 
 .export-ext-tag {
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 700;
+  letter-spacing: 0.012em;
   padding: 2px 7px;
-  border-radius: 4px;
+  border-radius: 5px;
   background: var(--accent-shutter-soft);
   color: var(--accent-shutter);
 }
@@ -1424,18 +1544,20 @@ body.studio-body::before {
 .export-rec-tag {
   font-size: 11px;
   font-weight: 600;
+  letter-spacing: 0.012em;
   color: var(--ink-muted);
 }
 
 .export-card-name {
   font-size: 14px;
   font-weight: 700;
+  letter-spacing: -0.006em;
   color: var(--ink-primary);
 }
 
 .export-card-desc {
   font-size: 12px;
-  line-height: 1.5;
+  line-height: 1.52;
   color: var(--ink-secondary);
 }
 
@@ -1456,9 +1578,9 @@ body.studio-body::before {
 
 .export-dir-input {
   flex: 1 1 auto;
-  height: 33px;
+  height: 34px;
   padding: 0 11px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   border: 1px solid var(--border-default);
   background: var(--bg-input);
   font-size: 12.5px;
@@ -1467,7 +1589,7 @@ body.studio-body::before {
 
 .export-result-banner {
   padding: 11px 13px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   background: var(--status-live-soft);
   border: 1px solid var(--status-live-border);
   color: var(--status-live);
@@ -1494,12 +1616,13 @@ body.studio-body::before {
   flex-direction: column;
   align-items: center;
   gap: 12px;
+  animation: modalRise 220ms var(--ease-apple-sheet);
 }
 
 .zoom-modal-img {
   max-width: 100%;
   max-height: 80vh;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   box-shadow: var(--shadow-modal);
   background: #FFFFFF;
 }
@@ -1507,11 +1630,13 @@ body.studio-body::before {
 .zoom-modal-caption {
   padding: 6px 14px;
   border-radius: var(--radius-pill);
-  background: var(--bg-sheet);
+  background: var(--glass-modal-fill);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
   color: var(--ink-primary);
   font-size: 13px;
   font-weight: 600;
-  box-shadow: var(--shadow-modal);
+  box-shadow: var(--glass-shadow-modal);
 }
 
 /* ==========================================================================
@@ -1534,7 +1659,7 @@ body.studio-body::before {
   width: min(960px, 90vw);
   aspect-ratio: 16 / 9;
   background: #23262C;
-  border-radius: var(--radius-md);
+  border-radius: 14px;
   overflow: hidden;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
   cursor: crosshair;
@@ -1586,20 +1711,25 @@ body.studio-body::before {
 
 .browser-picker-hud {
   margin-top: 14px;
-  padding: 8px 14px;
-  border-radius: var(--radius-md);
-  background: #1F2125;
-  border: 1px solid #353941;
+  padding: 7px 13px;
+  border-radius: 14px;
+  background: rgba(26, 28, 33, 0.78);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   color: #ECEAE4;
   display: flex;
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.16),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 14px 32px rgba(0, 0, 0, 0.48);
 }
 
 /* ==========================================================================
-   Toast Notifications
+   Toast Notifications — 4-Layer Liquid Glass Floating Capsule
    ========================================================================== */
 .toast-stack {
   position: fixed;
@@ -1615,16 +1745,18 @@ body.studio-body::before {
 
 .toast-card {
   pointer-events: auto;
-  background: var(--bg-sheet);
+  background: var(--glass-modal-fill);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
   color: var(--ink-primary);
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--glass-border-outer);
   border-left: 4px solid var(--accent-shutter);
-  border-radius: var(--radius-sm);
+  border-radius: 12px;
   padding: 11px 14px;
-  box-shadow: var(--shadow-modal);
+  box-shadow: var(--glass-shadow-modal);
   font-size: 13px;
-  line-height: 1.45;
-  animation: toastSlideIn 200ms var(--ease-out-expo);
+  line-height: 1.48;
+  animation: toastSlideIn 210ms var(--ease-apple-sheet);
   display: flex;
   flex-direction: column;
   gap: 3px;
@@ -1636,6 +1768,7 @@ body.studio-body::before {
 
 .toast-card-title {
   font-weight: 700;
+  letter-spacing: -0.006em;
 }
 
 .toast-card-detail {
@@ -1647,10 +1780,27 @@ body.studio-body::before {
 /* ==========================================================================
    Responsive Adaptations
    ========================================================================== */
-@media (max-width: 1040px) {
+@media (max-width: 1280px) {
+  .brand-cn {
+    display: none;
+  }
+  .telemetry-strip {
+    padding: 4px 10px;
+    gap: 6px;
+    font-size: 11.5px;
+  }
+  .header-right {
+    gap: 6px;
+  }
+}
+
+@media (max-width: 1160px) {
   .telemetry-strip {
     display: none;
   }
+}
+
+@media (max-width: 1040px) {
   .split-studio {
     grid-template-columns: 276px minmax(0, 1fr);
   }

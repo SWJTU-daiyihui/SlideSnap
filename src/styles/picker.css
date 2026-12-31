@@ -1,5 +1,5 @@
 /* ==========================================================================
-   SlideSnap (咔嚓讲义) — Transparent Region Picker Overlay Stylesheet
+   SlideSnap (咔嚓讲义) — Transparent Region Picker Overlay (v0.2.1 Apple HIG)
    ========================================================================== */
 
 html.picker-html,
@@ -42,21 +42,27 @@ body.picker-body {
   z-index: 10;
 }
 
-/* Top Floating Preset & Hint Bar */
+/* Top Floating Preset & Hint Bar — 4-Layer Liquid Glass */
 .picker-top-bar {
   position: fixed;
   top: 20px;
   left: 50%;
-  transform: translateX(-50%);
+  transform: translate3d(-50%, 0, 0);
   z-index: 40;
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 7px 12px;
+  padding: 6px 11px;
   border-radius: var(--radius-pill);
-  background: rgba(24, 25, 28, 0.92);
+  background: rgba(24, 26, 30, 0.76);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
   border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.18),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 2px 6px rgba(0, 0, 0, 0.28),
+    0 16px 36px -6px rgba(0, 0, 0, 0.46);
   color: #ECEAE4;
   cursor: default;
 }
@@ -64,6 +70,7 @@ body.picker-body {
 .picker-top-hint {
   font-size: 12.5px;
   font-weight: 600;
+  letter-spacing: -0.004em;
   color: #ECEAE4;
   padding: 0 6px;
   display: inline-flex;
@@ -86,28 +93,37 @@ body.picker-body {
 }
 
 .picker-preset-btn {
-  height: 27px;
+  height: 28px;
   padding: 0 11px;
   border-radius: var(--radius-pill);
   border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.08);
   color: #ECEAE4;
   font-size: 12px;
   font-weight: 600;
+  letter-spacing: 0.006em;
   white-space: nowrap;
-  transition: background-color 130ms ease, border-color 130ms ease;
+  transition:
+    transform 80ms var(--ease-apple-out),
+    background-color 140ms var(--ease-apple-out),
+    border-color 140ms var(--ease-apple-out);
 }
 
 .picker-preset-btn:hover {
-  background: rgba(217, 93, 57, 0.24);
+  background: rgba(217, 93, 57, 0.26);
   border-color: #D95D39;
   color: #FFFFFF;
+}
+
+.picker-preset-btn:active {
+  transform: scale(0.96);
 }
 
 .picker-preset-btn.is-active {
   background: #D95D39;
   border-color: #D95D39;
   color: #FFFFFF;
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.28);
 }
 
 /* Active Selection Rectangle */
@@ -164,7 +180,7 @@ body.picker-body {
   left: 50%;
   width: 14px;
   height: 14px;
-  transform: translate(-50%, -50%);
+  transform: translate3d(-50%, -50%, 0);
   pointer-events: none;
 }
 
@@ -196,7 +212,7 @@ body.picker-body {
   height: 10px;
   background: #FAF8F5;
   border: 2px solid #D95D39;
-  border-radius: 2px;
+  border-radius: 3px;
   z-index: 30;
 }
 
@@ -209,18 +225,24 @@ body.picker-body {
 .picker-handle[data-dir="sw"] { bottom: -6px; left: -6px; cursor: nesw-resize; }
 .picker-handle[data-dir="w"]  { top: calc(50% - 5px); left: -6px; cursor: ew-resize; }
 
-/* Floating HUD */
+/* Concentric Floating HUD — 4-Layer Liquid Glass (outer 14px = inner 8px + 6px padding) */
 .picker-hud {
   position: fixed;
   z-index: 45;
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 7px 10px;
-  border-radius: var(--radius-md);
-  background: rgba(24, 25, 28, 0.95);
+  padding: 6px 8px;
+  border-radius: 14px;
+  background: rgba(24, 26, 30, 0.78);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
   border: 1px solid rgba(255, 255, 255, 0.16);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.48);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.18),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 2px 6px rgba(0, 0, 0, 0.30),
+    0 18px 38px -6px rgba(0, 0, 0, 0.50);
   color: #ECEAE4;
   cursor: default;
 }
@@ -230,6 +252,7 @@ body.picker-body {
   font-variant-numeric: tabular-nums;
   font-size: 12px;
   font-weight: 600;
+  letter-spacing: 0.01em;
   color: #ECEAE4;
   padding: 0 6px;
   white-space: nowrap;
@@ -238,7 +261,7 @@ body.picker-body {
 .picker-hud-btn {
   height: 30px;
   padding: 0 12px;
-  border-radius: var(--radius-xs);
+  border-radius: 8px;
   border: 1px solid rgba(255, 255, 255, 0.16);
   background: rgba(255, 255, 255, 0.08);
   color: #ECEAE4;
@@ -248,17 +271,25 @@ body.picker-body {
   align-items: center;
   gap: 5px;
   white-space: nowrap;
-  transition: background-color 120ms ease, border-color 120ms ease;
+  transition:
+    transform 80ms var(--ease-apple-out),
+    background-color 130ms var(--ease-apple-out),
+    border-color 130ms var(--ease-apple-out);
 }
 
 .picker-hud-btn:hover {
   background: rgba(255, 255, 255, 0.16);
 }
 
+.picker-hud-btn:active {
+  transform: scale(0.96);
+}
+
 .picker-hud-btn-confirm {
   background: #D95D39;
   border-color: #D95D39;
   color: #FFFFFF;
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.28);
 }
 
 .picker-hud-btn-confirm:hover {

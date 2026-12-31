@@ -1,5 +1,5 @@
 // ==========================================================================
-// Self-Evolution Center (v0.2.0) — In-App Online Update Checker & Wish Portal
+// Self-Evolution Center (v0.2.1) — In-App Online Update Checker & Wish Portal
 // ==========================================================================
 
 export function parseSemverTuple(raw) {
@@ -108,7 +108,7 @@ export async function initEvolutionCenter({
   const repoBaseUrl = `https://github.com/SWJTU-daiyihui/${repoName}`;
 
   const evoState = {
-    currentVersion: '0.2.0',
+    currentVersion: '0.2.1',
     latestRelease: null, // { version, tagName, changelog, portableUrl, releaseUrl }
     isMockActive: false,
     isChecking: false,
@@ -121,7 +121,7 @@ export async function initEvolutionCenter({
       evoState.currentVersion = String(v).trim().replace(/^[vV]+/, '');
     }
   } catch {
-    evoState.currentVersion = '0.2.0';
+    evoState.currentVersion = '0.2.1';
   }
 
   function renderVersionUI() {
