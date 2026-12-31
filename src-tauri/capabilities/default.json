@@ -1,0 +1,14 @@
+{
+  "identifier": "default",
+  "description": "Default capabilities for SlideSnap main and picker windows",
+  "windows": ["main", "picker"],
+  "permissions": [
+    "core:default",
+    "core:window:default",
+    "core:window:allow-show",
+    "core:window:allow-hide",
+    "core:window:allow-close",
+    "core:window:allow-set-focus",
+    "core:event:default"
+  ]
+}

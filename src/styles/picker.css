@@ -1,0 +1,267 @@
+/* ==========================================================================
+   SlideSnap (咔嚓讲义) — Transparent Region Picker Overlay Stylesheet
+   ========================================================================== */
+
+html.picker-html,
+body.picker-body {
+  margin: 0;
+  padding: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: transparent !important;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: crosshair;
+  font-family: var(--font-sans);
+}
+
+.picker-viewport {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  background: transparent;
+}
+
+/* Browser-only simulated desktop backdrop (hidden automatically in Tauri .exe) */
+.picker-browser-backdrop {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* 4-Quadrant Dim Mask keeping selection interior 100% crystal transparent */
+.picker-mask-pane {
+  position: fixed;
+  background: rgba(14, 15, 18, 0.48);
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* Top Floating Preset & Hint Bar */
+.picker-top-bar {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: var(--radius-pill);
+  background: rgba(24, 25, 28, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+  color: #ECEAE4;
+  cursor: default;
+}
+
+.picker-top-hint {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #ECEAE4;
+  padding: 0 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+
+.picker-top-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #D95D39;
+}
+
+.picker-bar-sep {
+  width: 1px;
+  height: 16px;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.picker-preset-btn {
+  height: 27px;
+  padding: 0 11px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.07);
+  color: #ECEAE4;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 130ms ease, border-color 130ms ease;
+}
+
+.picker-preset-btn:hover {
+  background: rgba(217, 93, 57, 0.24);
+  border-color: #D95D39;
+  color: #FFFFFF;
+}
+
+.picker-preset-btn.is-active {
+  background: #D95D39;
+  border-color: #D95D39;
+  color: #FFFFFF;
+}
+
+/* Active Selection Rectangle */
+.picker-selection {
+  position: fixed;
+  z-index: 25;
+  border: 2px solid #D95D39;
+  background: transparent;
+  cursor: move;
+}
+
+/* Rule-of-Thirds Photography Viewfinder Guides */
+.thirds-line {
+  position: absolute;
+  pointer-events: none;
+}
+
+.thirds-h1,
+.thirds-h2 {
+  left: 0;
+  right: 0;
+  height: 0;
+  border-top: 1px dashed rgba(255, 255, 255, 0.48);
+}
+
+.thirds-h1 {
+  top: 33.3333%;
+}
+
+.thirds-h2 {
+  top: 66.6667%;
+}
+
+.thirds-v1,
+.thirds-v2 {
+  top: 0;
+  bottom: 0;
+  width: 0;
+  border-left: 1px dashed rgba(255, 255, 255, 0.48);
+}
+
+.thirds-v1 {
+  left: 33.3333%;
+}
+
+.thirds-v2 {
+  left: 66.6667%;
+}
+
+/* Center Viewfinder Reticle */
+.picker-reticle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.picker-reticle::before,
+.picker-reticle::after {
+  content: "";
+  position: absolute;
+  background: rgba(255, 255, 255, 0.65);
+}
+
+.picker-reticle::before {
+  top: 6px;
+  left: 0;
+  right: 0;
+  height: 1.5px;
+}
+
+.picker-reticle::after {
+  left: 6px;
+  top: 0;
+  bottom: 0;
+  width: 1.5px;
+}
+
+/* 8 Resize Handles */
+.picker-handle {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background: #FAF8F5;
+  border: 2px solid #D95D39;
+  border-radius: 2px;
+  z-index: 30;
+}
+
+.picker-handle[data-dir="nw"] { top: -6px; left: -6px; cursor: nwse-resize; }
+.picker-handle[data-dir="n"]  { top: -6px; left: calc(50% - 5px); cursor: ns-resize; }
+.picker-handle[data-dir="ne"] { top: -6px; right: -6px; cursor: nesw-resize; }
+.picker-handle[data-dir="e"]  { top: calc(50% - 5px); right: -6px; cursor: ew-resize; }
+.picker-handle[data-dir="se"] { bottom: -6px; right: -6px; cursor: nwse-resize; }
+.picker-handle[data-dir="s"]  { bottom: -6px; left: calc(50% - 5px); cursor: ns-resize; }
+.picker-handle[data-dir="sw"] { bottom: -6px; left: -6px; cursor: nesw-resize; }
+.picker-handle[data-dir="w"]  { top: calc(50% - 5px); left: -6px; cursor: ew-resize; }
+
+/* Floating HUD */
+.picker-hud {
+  position: fixed;
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: var(--radius-md);
+  background: rgba(24, 25, 28, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.48);
+  color: #ECEAE4;
+  cursor: default;
+}
+
+.picker-coords {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  font-weight: 600;
+  color: #ECEAE4;
+  padding: 0 6px;
+  white-space: nowrap;
+}
+
+.picker-hud-btn {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: var(--radius-xs);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.08);
+  color: #ECEAE4;
+  font-size: 12.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.picker-hud-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.picker-hud-btn-confirm {
+  background: #D95D39;
+  border-color: #D95D39;
+  color: #FFFFFF;
+}
+
+.picker-hud-btn-confirm:hover {
+  background: #C24D2B;
+  border-color: #C24D2B;
+}

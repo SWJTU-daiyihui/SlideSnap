@@ -1,0 +1,266 @@
+/* ==========================================================================
+   SlideSnap (咔嚓讲义) — Design Tokens
+   Aesthetic: "Warm Paper Studio & Slate Filmroom"
+   ========================================================================== */
+
+:root,
+[data-theme="paper"] {
+  color-scheme: light;
+
+  /* Surfaces — Warm Ivory Paper */
+  --bg-canvas: #FAF8F5;
+  --bg-tray: #F2EEE7;
+  --bg-tray-hover: #EAE4DA;
+  --bg-sheet: #FFFFFF;
+  --bg-sheet-subtle: #FCFBF9;
+  --bg-stage: #EAE5DC;
+  --bg-input: #FFFFFF;
+  --bg-backdrop: rgba(24, 22, 19, 0.44);
+
+  /* Ink & Typography */
+  --ink-primary: #1C1B18;
+  --ink-secondary: #534F48;
+  --ink-muted: #857F75;
+  --ink-faint: #ABA59B;
+  --ink-on-accent: #FFFFFF;
+
+  /* Hairlines & Borders */
+  --border-subtle: #EAE4DA;
+  --border-default: #DFD8CC;
+  --border-strong: #C9C0B1;
+  --border-focus: #D95D39;
+
+  /* Primary Shutter Accent — Terracotta / Editorial Vermilion */
+  --accent-shutter: #D95D39;
+  --accent-shutter-hover: #C24D2B;
+  --accent-shutter-active: #AB4122;
+  --accent-shutter-soft: #FCEEE9;
+  --accent-shutter-border: #F2C5B6;
+
+  /* Secondary Warm Ochre / Brass (Starred & Demo Experience) */
+  --accent-amber: #C67D19;
+  --accent-amber-hover: #AD6B11;
+  --accent-amber-soft: #FDF3E1;
+  --accent-amber-border: #EED09D;
+
+  /* Semantic Status (Forest Emerald & Warm Red) */
+  --status-live: #257953;
+  --status-live-soft: #E6F4EC;
+  --status-live-border: #B7DFC9;
+
+  --status-paused: #C67D19;
+  --status-paused-soft: #FDF3E1;
+
+  --status-danger: #C43B2B;
+  --status-danger-soft: #FDECE9;
+  --status-danger-border: #F3C0B9;
+
+  /* Tactile Contact-Sheet Shadows */
+  --shadow-xs: 0 1px 2px rgba(28, 27, 24, 0.04);
+  --shadow-sheet: 0 1px 3px rgba(28, 27, 24, 0.05), 0 6px 18px rgba(28, 27, 24, 0.045);
+  --shadow-card-active: 0 2px 6px rgba(217, 93, 57, 0.12), 0 8px 20px rgba(28, 27, 24, 0.07);
+  --shadow-modal: 0 12px 32px rgba(28, 27, 24, 0.14), 0 2px 8px rgba(28, 27, 24, 0.06);
+  --shadow-slide: 0 4px 16px rgba(28, 27, 24, 0.10), 0 1px 3px rgba(28, 27, 24, 0.08);
+
+  /* Paper Grain Opacity */
+  --grain-opacity: 0.026;
+  --shutter-flash-color: rgba(255, 252, 245, 0.92);
+}
+
+[data-theme="filmroom"] {
+  color-scheme: dark;
+
+  /* Surfaces — Slate Filmroom */
+  --bg-canvas: #141517;
+  --bg-tray: #1A1C1F;
+  --bg-tray-hover: #23262B;
+  --bg-sheet: #1F2125;
+  --bg-sheet-subtle: #1B1D21;
+  --bg-stage: #0F1012;
+  --bg-input: #17191C;
+  --bg-backdrop: rgba(6, 7, 8, 0.70);
+
+  /* Ink & Typography */
+  --ink-primary: #ECEAE4;
+  --ink-secondary: #B0ACA2;
+  --ink-muted: #7D7970;
+  --ink-faint: #56534C;
+  --ink-on-accent: #FFFFFF;
+
+  /* Hairlines & Borders */
+  --border-subtle: #26292E;
+  --border-default: #2F3339;
+  --border-strong: #41464E;
+  --border-focus: #E26A48;
+
+  /* Primary Shutter Accent */
+  --accent-shutter: #E06643;
+  --accent-shutter-hover: #EB7654;
+  --accent-shutter-active: #C95534;
+  --accent-shutter-soft: rgba(224, 102, 67, 0.15);
+  --accent-shutter-border: rgba(224, 102, 67, 0.36);
+
+  /* Secondary Warm Amber */
+  --accent-amber: #E5A23C;
+  --accent-amber-hover: #F0B152;
+  --accent-amber-soft: rgba(229, 162, 60, 0.14);
+  --accent-amber-border: rgba(229, 162, 60, 0.34);
+
+  /* Semantic Status (Darkroom Safe-Light Emerald & Amber) */
+  --status-live: #35B880;
+  --status-live-soft: rgba(53, 184, 128, 0.14);
+  --status-live-border: rgba(53, 184, 128, 0.32);
+
+  --status-paused: #E5A23C;
+  --status-paused-soft: rgba(229, 162, 60, 0.15);
+
+  --status-danger: #E55B4B;
+  --status-danger-soft: rgba(229, 91, 75, 0.15);
+  --status-danger-border: rgba(229, 91, 75, 0.34);
+
+  /* Darkroom Shadows */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --shadow-sheet: 0 2px 6px rgba(0, 0, 0, 0.34), 0 10px 24px rgba(0, 0, 0, 0.24);
+  --shadow-card-active: 0 2px 8px rgba(224, 102, 67, 0.20), 0 8px 20px rgba(0, 0, 0, 0.38);
+  --shadow-modal: 0 20px 48px rgba(0, 0, 0, 0.58), 0 4px 12px rgba(0, 0, 0, 0.36);
+  --shadow-slide: 0 8px 26px rgba(0, 0, 0, 0.48), 0 1px 4px rgba(0, 0, 0, 0.36);
+
+  /* Film Grain Opacity */
+  --grain-opacity: 0.032;
+  --shutter-flash-color: rgba(245, 238, 225, 0.72);
+}
+
+/* Typography & Layout Primitives */
+:root {
+  --font-sans: "Plus Jakarta Sans", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", "SFMono-Regular", "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 11px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-snappy: cubic-bezier(0.2, 0, 0, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+.tabular-nums {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom Subtle Scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: var(--radius-pill);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--ink-muted);
+}
+
+/* Accessible Focus Ring */
+:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+button,
+input,
+textarea,
+select {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  user-select: none;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* Keyframes */
+@keyframes statusPulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.28);
+    opacity: 0.65;
+  }
+}
+
+@keyframes polaroidDevelop {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.975);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes shutterFlashAnim {
+  0% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes modalRise {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes toastSlideIn {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

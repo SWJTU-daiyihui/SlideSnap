@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="picker-html">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>选择网课画面区域 — SlideSnap · 咔嚓讲义</title>
+  <meta
+    name="description"
+    content="SlideSnap 透明屏幕框选器 —— 拖拽选定网课视频或会议 PPT 画面区域，支持三分法构图参考线与 16:9 标准预设。"
+  />
+  <link rel="stylesheet" href="/src/styles/tokens.css" />
+  <link rel="stylesheet" href="/src/styles/picker.css" />
+</head>
+<body class="picker-body">
+  <h1 hidden>选择网课画面区域</h1>
+
+  <!-- Browser-only backdrop (automatically kept hidden inside Tauri transparent .exe window) -->
+  <canvas id="picker-browser-backdrop" class="picker-browser-backdrop" hidden></canvas>
+
+  <main id="picker-viewport" class="picker-viewport" aria-label="拖拽框选网课画面区域">
+    <!-- 4-Quadrant Dim Mask keeping selection interior 100% alpha-0 transparent -->
+    <div id="mask-top" class="picker-mask-pane"></div>
+    <div id="mask-bottom" class="picker-mask-pane"></div>
+    <div id="mask-left" class="picker-mask-pane"></div>
+    <div id="mask-right" class="picker-mask-pane"></div>
+
+    <!-- Top Floating Preset Bar -->
+    <header id="picker-top-bar" class="picker-top-bar">
+      <span class="picker-top-hint">
+        <span class="picker-top-dot" aria-hidden="true"></span>
+        <span>拖拽鼠标框选 PPT 课件区域（避开无关聊天栏效果更佳）</span>
+      </span>
+      <span class="picker-bar-sep" aria-hidden="true"></span>
+      <button id="preset-16-9" class="picker-preset-btn is-active" type="button">16:9 标准网课区</button>
+      <button id="preset-fullscreen" class="picker-preset-btn" type="button">全屏 PPT</button>
+    </header>
+
+    <!-- Draggable & Resizable Selection Viewfinder -->
+    <div id="picker-selection" class="picker-selection" role="region" aria-label="已选中的捕获区域">
+      <div class="thirds-line thirds-h1"></div>
+      <div class="thirds-line thirds-h2"></div>
+      <div class="thirds-line thirds-v1"></div>
+      <div class="thirds-line thirds-v2"></div>
+      <div class="picker-reticle"></div>
+
+      <div class="picker-handle" data-dir="nw"></div>
+      <div class="picker-handle" data-dir="n"></div>
+      <div class="picker-handle" data-dir="ne"></div>
+      <div class="picker-handle" data-dir="e"></div>
+      <div class="picker-handle" data-dir="se"></div>
+      <div class="picker-handle" data-dir="s"></div>
+      <div class="picker-handle" data-dir="sw"></div>
+      <div class="picker-handle" data-dir="w"></div>
+    </div>
+
+    <!-- Floating Coordinate & Action HUD -->
+    <div id="picker-hud" class="picker-hud" role="toolbar" aria-label="确认或取消框选">
+      <span id="picker-coords-text" class="picker-coords">0, 0 · 1280 × 720</span>
+      <button id="btn-picker-confirm" class="picker-hud-btn picker-hud-btn-confirm" type="button">
+        <span>确认框选 (Enter)</span>
+      </button>
+      <button id="btn-picker-cancel" class="picker-hud-btn" type="button">
+        <span>取消 (Esc)</span>
+      </button>
+    </div>
+  </main>
+
+  <script type="module" src="/src/picker.js"></script>
+</body>
+</html>

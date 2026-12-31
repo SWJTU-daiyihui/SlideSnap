@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="paper">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SlideSnap · 咔嚓讲义 — 智能网课翻页抓拍与左图右笔记讲义工作台</title>
+  <meta
+    name="description"
+    content="SlideSnap（咔嚓讲义）—— 自动识别网课与会议 PPT 翻页，过滤老师人影与翻页残影，调用 Windows 原生离线 OCR 提炼大标题，一键导出左图右笔记 Word / PDF / Markdown 复习讲义。"
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/src/styles/tokens.css" />
+  <link rel="stylesheet" href="/src/styles/studio.css" />
+</head>
+<body class="studio-body">
+  <!-- Tactile Camera Shutter Flash -->
+  <div id="shutter-flash" class="shutter-flash" aria-hidden="true"></div>
+
+  <!-- ====================================================================
+       1. Top Studio Header Bar
+       ==================================================================== -->
+  <header class="studio-header">
+    <div class="header-left">
+      <div class="brand-mark">
+        <span class="brand-emblem" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
+            <circle cx="12" cy="13" r="3.5" />
+          </svg>
+        </span>
+        <div class="brand-title-group">
+          <h1 class="brand-h1">SlideSnap</h1>
+          <span class="brand-cn">咔嚓讲义</span>
+        </div>
+      </div>
+
+      <span class="header-divider" aria-hidden="true"></span>
+
+      <div class="course-title-wrap">
+        <input
+          id="course-title-input"
+          class="course-title-input"
+          type="text"
+          value="高等数学期末串讲 · 第三讲"
+          aria-label="当前课程或会议标题"
+          title="点击直接修改课程讲义标题"
+          maxlength="80"
+        />
+      </div>
+    </div>
+
+    <div class="header-center">
+      <div id="live-status-badge" class="status-badge" data-status="idle" role="status">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="live-status-text">待命</span>
+      </div>
+
+      <div class="telemetry-strip" id="telemetry-strip" title="实时抓拍与三阶防残影过滤统计">
+        <span class="telemetry-item">已抓拍 <strong id="stat-slides-count">0</strong> 页</span>
+        <span class="telemetry-sep">·</span>
+        <span class="telemetry-item">智能过滤重复/人影 <strong id="stat-skipped-count">0</strong> 次</span>
+        <span class="telemetry-sep">·</span>
+        <span id="stat-elapsed-clock" class="telemetry-clock">00:00:00</span>
+      </div>
+    </div>
+
+    <div class="header-right">
+      <button id="btn-theme-toggle" class="btn btn-ghost" type="button" title="一键切换奶油纸感与沉浸暗房主题">
+        <svg id="icon-theme-paper" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+        </svg>
+        <svg id="icon-theme-film" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden>
+          <circle cx="12" cy="12" r="5" />
+          <line x1="12" y1="1" x2="12" y2="3" />
+          <line x1="12" y1="21" x2="12" y2="23" />
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+          <line x1="1" y1="12" x2="3" y2="12" />
+          <line x1="21" y1="12" x2="23" y2="12" />
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+        </svg>
+        <span id="theme-toggle-label">沉浸暗房</span>
+      </button>
+
+      <button id="btn-open-settings" class="btn" type="button" title="抓拍灵敏度、防残影延迟与离线 OCR 设置">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="4" y1="21" x2="4" y2="14" />
+          <line x1="4" y1="10" x2="4" y2="3" />
+          <line x1="12" y1="21" x2="12" y2="12" />
+          <line x1="12" y1="8" x2="12" y2="3" />
+          <line x1="20" y1="21" x2="20" y2="16" />
+          <line x1="20" y1="12" x2="20" y2="3" />
+          <line x1="1" y1="14" x2="7" y2="14" />
+          <line x1="9" y1="8" x2="15" y2="8" />
+          <line x1="17" y1="16" x2="23" y2="16" />
+        </svg>
+        <span>设置</span>
+      </button>
+
+      <button id="btn-open-export" class="btn btn-ink" type="button">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+          <polyline points="14 2 14 8 20 8" />
+          <line x1="12" y1="18" x2="12" y2="12" />
+          <polyline points="9 15 12 18 15 15" />
+        </svg>
+        <span>导出讲义</span>
+        <span id="export-count-badge" class="btn-badge">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ====================================================================
+       2. Tactile Capture Control Dock
+       ==================================================================== -->
+  <nav class="control-dock" aria-label="课堂抓拍控制台">
+    <div class="dock-group">
+      <button id="btn-pick-region" class="btn" type="button" title="拖拽框选网课播放器或腾讯会议 PPT 共享画面区域">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 7V5a2 2 0 0 1 2-2h2" />
+          <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+          <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+          <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+          <rect x="7" y="7" width="10" height="10" rx="1" />
+        </svg>
+        <span>框选网课画面</span>
+        <span id="region-dim-label" class="region-pill-dim">1280 × 720</span>
+      </button>
+
+      <button id="btn-start-capture" class="btn btn-shutter" type="button">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+          <circle cx="12" cy="12" r="7" />
+        </svg>
+        <span>开始自动抓课</span>
+      </button>
+
+      <button id="btn-pause-capture" class="btn" type="button" hidden>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+          <rect x="6" y="4" width="4" height="16" rx="1" />
+          <rect x="14" y="4" width="4" height="16" rx="1" />
+        </svg>
+        <span id="pause-btn-label">暂停</span>
+      </button>
+
+      <button id="btn-stop-capture" class="btn btn-danger-subtle" type="button" hidden>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+          <rect x="5" y="5" width="14" height="14" rx="2" />
+        </svg>
+        <span>结束课堂</span>
+      </button>
+
+      <button id="btn-manual-snap" class="btn" type="button" title="不等翻页，立即咔嚓抓拍当前画面 (快捷键 Alt+S)">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10" />
+          <line x1="14.31" y1="8" x2="20.05" y2="17.94" />
+          <line x1="9.69" y1="8" x2="21.17" y2="8" />
+          <line x1="7.38" y1="12" x2="13.12" y2="2.06" />
+          <line x1="9.69" y1="16" x2="3.95" y2="6.06" />
+          <line x1="14.31" y1="16" x2="2.83" y2="16" />
+          <line x1="16.62" y1="12" x2="10.88" y2="21.94" />
+        </svg>
+        <span>立即咔嚓一页</span>
+      </button>
+    </div>
+
+    <div class="dock-group">
+      <button id="btn-start-demo" class="btn btn-demo" type="button" title="无需打开视频，内置模拟高数串讲网课自动翻页、去重与离线 OCR 提取">
+        <span>✨ 30秒模拟网课体验</span>
+      </button>
+      <div id="demo-running-indicator" class="demo-running-pill" hidden>
+        <span>✨ 正在模拟网课自动翻页抓拍...</span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ====================================================================
+       3. Main Split Workspace
+       ==================================================================== -->
+  <main class="workspace-root">
+    <!-- 3A. Clean 3-Step Visual Onboarding Empty State (when 0 slides) -->
+    <section id="empty-onboarding" class="empty-onboarding" aria-label="新手三步快速上手引导">
+      <div class="onboarding-sheet">
+        <div class="onboarding-eyebrow">100% 本地离线处理 · ~6MB 轻量桌面工作台</div>
+        <h2 class="onboarding-title">老师上网课不发课件？自动咔嚓翻页，下课直出复习讲义</h2>
+        <p class="onboarding-subtitle">
+          内置三阶防残影算法，自动避开翻页动画、飘过弹幕与角落老师走动人影；零体积调用 Windows 原生离线 OCR 提取每页大标题。
+        </p>
+
+        <div class="onboarding-steps">
+          <div class="onboarding-step">
+            <span class="step-num">STEP 01</span>
+            <span class="step-heading">框选网课 / 会议画面</span>
+            <span class="step-desc">拖拽选定视频播放区或共享 PPT 窗口，支持 16:9 标准区与全屏快捷吸附。</span>
+          </div>
+          <div class="onboarding-step">
+            <span class="step-num">STEP 02</span>
+            <span class="step-heading">静默监听翻页与离线 OCR</span>
+            <span class="step-desc">感知哈希自动过滤重复帧与老师手势，翻页稳定后清脆落入左侧胶片栏。</span>
+          </div>
+          <div class="onboarding-step">
+            <span class="step-num">STEP 03</span>
+            <span class="step-heading">一键导出「左图右笔记」</span>
+            <span class="step-desc">随手点选必考标签补充批注，下课 1 秒直出可编辑 Word (.docx) 与高清打印 PDF 讲义。</span>
+          </div>
+        </div>
+
+        <div class="onboarding-actions">
+          <button id="btn-empty-demo" class="btn btn-shutter btn-lg" type="button">
+            <span>✨ 30秒模拟网课体验（推荐首次点这里）</span>
+          </button>
+          <button id="btn-empty-pick-region" class="btn btn-lg" type="button">
+            <span>框选当前屏幕画面</span>
+          </button>
+        </div>
+
+        <div class="onboarding-footnote">
+          <span><strong id="runtime-engine-badge">网页体验引擎已就绪</strong></span>
+          <span>·</span>
+          <span>快捷键：<code>Alt + S</code> 立即手动咔嚓一页</span>
+          <span>·</span>
+          <span>所有截图与笔记均在本地完成，零联网上传</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3B. Active Split Studio (Left Filmstrip + Right Slide & Note Desk) -->
+    <div id="split-studio" class="split-studio" hidden>
+      <!-- Left Filmstrip Column -->
+      <aside class="filmstrip-column" aria-label="已抓拍幻灯片胶片列表">
+        <div class="filmstrip-header">
+          <div class="search-box">
+            <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input
+              id="filmstrip-search-input"
+              class="search-input"
+              type="search"
+              placeholder="搜 PPT 标题 / 识别文字 / 笔记..."
+              aria-label="搜索幻灯片标题、OCR 文字或课堂笔记"
+            />
+            <button id="btn-clear-search" class="search-clear-btn" type="button" title="清空搜索" hidden>×</button>
+          </div>
+
+          <div class="filter-pills" role="tablist" aria-label="幻灯片筛选">
+            <button id="filter-all-btn" class="filter-pill is-active" type="button" data-filter="all">
+              全部 (<span id="filter-all-count" class="tabular-nums">0</span>)
+            </button>
+            <button id="filter-starred-btn" class="filter-pill" type="button" data-filter="starred">
+              ⭐ 重点考点 (<span id="filter-starred-count" class="tabular-nums">0</span>)
+            </button>
+          </div>
+        </div>
+
+        <div id="filmstrip-list" class="filmstrip-list" role="listbox" aria-label="抓拍胶片卡片"></div>
+      </aside>
+
+      <!-- Right Slide & Note Desk -->
+      <section class="note-desk" aria-label="幻灯片预览与随手记编辑台">
+        <div class="desk-inner">
+          <div class="desk-toolbar">
+            <div class="desk-meta-info">
+              <span id="desk-index-pill" class="desk-index-pill">#01 / 共 1 页</span>
+              <span id="desk-timestamp-text" class="desk-timestamp-text">课堂时间 00:00</span>
+              <span id="desk-dhash-chip" class="desk-dhash-chip" title="64-bit 感知差分哈希指纹（用于毫秒级防重复抓拍）">dHash: --</span>
+            </div>
+
+            <div class="desk-actions">
+              <button id="btn-zoom-slide" class="btn" type="button" title="全屏放大查看幻灯片公式细节">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="15 3 21 3 21 9" />
+                  <polyline points="9 21 3 21 3 15" />
+                  <line x1="21" y1="3" x2="14" y2="10" />
+                  <line x1="3" y1="21" x2="10" y2="14" />
+                </svg>
+                <span>放大</span>
+              </button>
+
+              <button id="btn-copy-slide" class="btn" type="button" title="复制高清幻灯片图片到剪贴板">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                </svg>
+                <span>复制图片</span>
+              </button>
+
+              <button id="btn-star-slide" class="btn btn-star" type="button" title="标记为重点考点，导出讲义时自动高亮标注">
+                <span id="star-btn-icon">☆</span>
+                <span id="star-btn-label">重点考点</span>
+              </button>
+
+              <button id="btn-delete-slide" class="btn btn-danger-subtle" type="button" title="从本次讲义中移除此页抓拍">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="3 6 5 6 21 6" />
+                  <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                  <path d="M10 11v6" />
+                  <path d="M14 11v6" />
+                </svg>
+                <span>删除</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Large Crisp Slide Preview Mat -->
+          <div class="slide-stage-mat">
+            <div id="slide-preview-trigger" class="slide-preview-frame" title="点击放大查看高清原图">
+              <img id="desk-slide-img" class="slide-preview-img" src="" alt="当前选中的课堂幻灯片预览" />
+            </div>
+          </div>
+
+          <!-- Editorial PPT Title + Native OCR Drawer + Classroom Quick Note -->
+          <div class="editorial-sheet">
+            <div class="ppt-title-field">
+              <div class="field-label-row">
+                <label class="field-label" for="desk-ocr-title-input">PPT 标题（生成讲义章节目录）</label>
+                <span class="ocr-badge">离线 OCR 自动提取 · 可直接修订</span>
+              </div>
+              <input
+                id="desk-ocr-title-input"
+                class="ppt-title-input"
+                type="text"
+                placeholder="输入或修正本页 PPT 标题..."
+              />
+            </div>
+
+            <!-- Collapsible Windows Native Offline OCR Drawer -->
+            <div id="ocr-drawer" class="ocr-drawer">
+              <div class="ocr-drawer-bar">
+                <button id="btn-toggle-ocr" class="ocr-drawer-toggle" type="button" aria-expanded="false">
+                  <svg class="ocr-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="9 18 15 12 9 6" />
+                  </svg>
+                  <span>Windows 原生离线 OCR 提取文本</span>
+                  <span id="ocr-char-count" class="tabular-nums" style="color: var(--ink-muted); font-size: 11.5px;">(0 字)</span>
+                </button>
+                <button id="btn-insert-ocr" class="btn btn-xs" type="button" title="将识别出的 PPT 要点文字一键插入下方笔记框">
+                  插入到笔记
+                </button>
+              </div>
+              <div id="ocr-drawer-body" class="ocr-drawer-body" hidden></div>
+            </div>
+
+            <!-- Spacious Classroom Quick-Note Textarea -->
+            <div class="note-editor-section">
+              <div class="note-header-bar">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                  <label class="field-label" for="desk-user-note-textarea">课堂随手记（导出时排版在幻灯片右侧）</label>
+                  <span id="note-save-status" class="save-status-text">已自动保存</span>
+                </div>
+
+                <div class="quick-tags-bar" aria-label="快捷笔记标签">
+                  <button class="tag-chip" type="button" data-tag="【🔥 必考重点】 ">🔥 必考重点</button>
+                  <button class="tag-chip" type="button" data-tag="【❓ 课后复盘】 ">❓ 课后复盘</button>
+                  <button class="tag-chip" type="button" data-tag="【📌 公式推导】 ">📌 公式推导</button>
+                  <button class="tag-chip" type="button" data-tag="【💡 口头补充】 ">💡 口头补充</button>
+                </div>
+              </div>
+
+              <textarea
+                id="desk-user-note-textarea"
+                class="note-textarea"
+                placeholder="在这里随手记下老师口头强调的考点、跳过的推导步骤或会议待办事项... 无需手动保存，导出时将自动对应排版在本页幻灯片右侧。"
+              ></textarea>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ====================================================================
+       4. Settings Modal
+       ==================================================================== -->
+  <div id="settings-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title" hidden>
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div>
+          <h2 id="settings-modal-title" class="modal-title">抓拍灵敏度与三阶防残影设置</h2>
+          <p class="modal-subtitle">针对网课翻页动画、弹幕干扰与角落讲师人像进行专项调优</p>
+        </div>
+        <button id="btn-close-settings" class="modal-close-btn" type="button" aria-label="关闭设置">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="setting-row">
+          <div class="setting-top">
+            <label class="setting-name" for="setting-sensitivity">翻页画面变化灵敏度</label>
+            <span id="setting-sensitivity-val" class="setting-value-pill">0.55（均衡推荐）</span>
+          </div>
+          <div class="setting-desc">灵敏度越高，PPT 局部批注或板书增补也会触发抓拍；调低则仅在整页切换时抓拍。</div>
+          <input id="setting-sensitivity" class="range-slider" type="range" min="0.15" max="0.85" step="0.05" value="0.55" />
+          <div class="range-scale-labels">
+            <span>0.15 仅大翻页抓拍</span>
+            <span>0.55 均衡推荐</span>
+            <span>0.85 细微板书也抓</span>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-top">
+            <label class="setting-name" for="setting-settle-ms">防残影稳定等待延迟 (settleMs)</label>
+            <span id="setting-settle-val" class="setting-value-pill">800 ms</span>
+          </div>
+          <div class="setting-desc">检测到翻页动作后，等待过渡动画结束、画面连续稳定达到该时长再按下快门，彻底杜绝半透明残影。</div>
+          <input id="setting-settle-ms" class="range-slider" type="range" min="200" max="1800" step="100" value="800" />
+          <div class="range-scale-labels">
+            <span>200 ms 极速快门</span>
+            <span>800 ms 标准防抖</span>
+            <span>1800 ms 慢速动画课件</span>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-top">
+            <label class="setting-name" for="setting-dedup-threshold">感知哈希去重容差 (dHash 汉明距离)</label>
+            <span id="setting-dedup-val" class="setting-value-pill">6 bits</span>
+          </div>
+          <div class="setting-desc">老师往返翻看同一页 PPT 或视频画质轻微波动时，低于该距离的重复画面将被自动跳过。</div>
+          <input id="setting-dedup-threshold" class="range-slider" type="range" min="2" max="14" step="1" value="6" />
+        </div>
+
+        <div class="setting-row">
+          <div class="switch-row">
+            <div>
+              <div class="setting-name">自动过滤角落老师走动人影</div>
+              <div class="setting-desc">当画面变化仅局限在角落 ≤20% 区域（如右下角讲师摄像头）而主体课件未变时，智能忽略不误抓。</div>
+            </div>
+            <label class="switch-toggle">
+              <input id="setting-filter-corner" type="checkbox" checked />
+              <span class="switch-track"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div class="switch-row">
+            <div>
+              <div class="setting-name">零体积 Windows 原生离线 OCR</div>
+              <div class="setting-desc">抓拍瞬间调用系统内置 Windows.Media.Ocr 提取大标题与正文要点，无需下载数百 MB 模型，全程断网可用。</div>
+            </div>
+            <label class="switch-toggle">
+              <input id="setting-auto-ocr" type="checkbox" checked />
+              <span class="switch-track"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="btn-reset-settings" class="btn btn-ghost" type="button">恢复默认推荐</button>
+        <button id="btn-save-settings" class="btn btn-shutter" type="button">保存设置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       5. Export Modal (Live 2-Column Preview + 3 Export Cards)
+       ==================================================================== -->
+  <div id="export-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="export-modal-title" hidden>
+    <div class="modal-panel modal-panel-wide">
+      <div class="modal-header">
+        <div>
+          <h2 id="export-modal-title" class="modal-title">一键导出「左图右笔记」复习讲义</h2>
+          <p class="modal-subtitle">左侧嵌入高清抓拍幻灯片与时间戳，右侧自动对齐大标题、重点星标与课堂随手记</p>
+        </div>
+        <button id="btn-close-export" class="modal-close-btn" type="button" aria-label="关闭导出窗口">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Live A4 Miniature Preview -->
+        <div class="handout-preview-box">
+          <div class="handout-preview-caption">
+            <span>讲义排版实时预览（A4 双栏 · 左图右笔记）</span>
+            <span id="export-preview-summary" class="tabular-nums">共 0 页幻灯片</span>
+          </div>
+          <div id="handout-visual-preview" class="mini-a4-sheet"></div>
+        </div>
+
+        <!-- 3 Export Cards -->
+        <div class="export-cards-grid">
+          <button id="btn-export-docx" class="export-format-card" type="button" data-format="docx">
+            <div class="export-card-top">
+              <div class="export-card-badges">
+                <span class="export-ext-tag">.DOCX</span>
+                <span class="export-rec-tag">期末复习首选</span>
+              </div>
+              <div class="export-card-name">Word 可编辑讲义</div>
+              <div class="export-card-desc">纯本地生成标准 OOXML 双栏表格文档，Word / WPS 直接打开增删批注。</div>
+            </div>
+            <span class="export-card-cta">导出 Word 讲义 →</span>
+          </button>
+
+          <button id="btn-export-html" class="export-format-card" type="button" data-format="html">
+            <div class="export-card-top">
+              <div class="export-card-badges">
+                <span class="export-ext-tag">.HTML / PDF</span>
+                <span class="export-rec-tag">A4 完美分页</span>
+              </div>
+              <div class="export-card-name">高清打印 / 转 PDF 讲义</div>
+              <div class="export-card-desc">内嵌高清 Base64 原图与章节跳转目录，浏览器打开一键另存为矢量级 PDF。</div>
+            </div>
+            <span class="export-card-cta">导出打印版讲义 →</span>
+          </button>
+
+          <button id="btn-export-md" class="export-format-card" type="button" data-format="markdown">
+            <div class="export-card-top">
+              <div class="export-card-badges">
+                <span class="export-ext-tag">.MD</span>
+                <span class="export-rec-tag">双链知识库</span>
+              </div>
+              <div class="export-card-name">Notion / Obsidian 笔记包</div>
+              <div class="export-card-desc">输出结构化 Markdown 标题目录、OCR 引用块与配图目录，无缝归档知识库。</div>
+            </div>
+            <span class="export-card-cta">导出 Markdown →</span>
+          </button>
+        </div>
+
+        <!-- Optional Custom Output Dir -->
+        <div class="export-dir-row">
+          <label class="field-label" for="export-output-dir" style="white-space: nowrap;">自定义保存目录（可选）：</label>
+          <input
+            id="export-output-dir"
+            class="export-dir-input"
+            type="text"
+            placeholder="留空默认保存至 Documents/SlideSnap（网页模式下直接触发浏览器下载）"
+          />
+        </div>
+
+        <!-- Last Exported FilePath Result Banner -->
+        <div id="export-result-banner" class="export-result-banner" hidden>
+          <strong>✓ 讲义已生成完毕</strong>
+          <span id="export-result-path" class="export-result-path"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       6. Full-Res Slide Lightbox Zoom Modal
+       ==================================================================== -->
+  <div id="zoom-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="幻灯片高清大图预览" hidden>
+    <div class="zoom-modal-content">
+      <img id="zoom-modal-img" class="zoom-modal-img" src="" alt="幻灯片全尺寸高清图" />
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <span id="zoom-modal-caption" class="zoom-modal-caption"></span>
+        <button id="btn-close-zoom" class="btn" type="button">关闭预览 (Esc)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       7. Browser Fallback Interactive Region Simulator Overlay
+       ==================================================================== -->
+  <div id="browser-picker-overlay" class="browser-picker-overlay" role="dialog" aria-modal="true" aria-label="模拟屏幕网课区域框选" hidden>
+    <div id="browser-picker-stage" class="browser-picker-stage">
+      <canvas id="browser-picker-canvas" class="browser-picker-bg-canvas"></canvas>
+      <div id="browser-picker-box" class="browser-picker-box"></div>
+    </div>
+    <div class="browser-picker-hud">
+      <span id="browser-picker-coords" class="tabular-nums" style="font-size: 12.5px; padding: 0 6px;">X: 140, Y: 96 · 840 × 472</span>
+      <button id="btn-sim-preset-169" class="btn btn-xs" type="button">16:9 标准网课区</button>
+      <button id="btn-sim-preset-full" class="btn btn-xs" type="button">全屏 PPT</button>
+      <button id="btn-sim-confirm" class="btn btn-shutter btn-xs" type="button">确认框选 (Enter)</button>
+      <button id="btn-sim-cancel" class="btn btn-xs" type="button">取消 (Esc)</button>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
