@@ -73,7 +73,7 @@
 
     <div class="header-right">
       <button id="btn-check-update" class="evo-version-pill" type="button" title="检查 GitHub 最新版本更新">
-        <span id="app-version-badge" class="evo-version-num">v0.2.1</span>
+        <span id="app-version-badge" class="evo-version-num">v0.2.2</span>
         <span>·</span>
         <span id="check-update-label">检查更新</span>
       </button>
@@ -115,7 +115,7 @@
         <span>设置</span>
       </button>
 
-      <button id="btn-open-export" class="btn btn-ink" type="button">
+      <button id="btn-open-export" class="btn btn-ink" type="button" title="导出全部或考前重点讲义 (快捷键 E)">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
           <polyline points="14 2 14 8 20 8" />
@@ -224,7 +224,7 @@
           <div class="onboarding-step">
             <span class="step-num">STEP 03</span>
             <span class="step-heading">一键导出「左图右笔记」</span>
-            <span class="step-desc">随手点选必考标签补充批注，下课 1 秒直出可编辑 Word (.docx) 与高清打印 PDF 讲义。</span>
+            <span class="step-desc">随手按 S 标记重点并补充批注，下课 1 秒直出全量或考前冲刺重点 Word / PDF 讲义。</span>
           </div>
         </div>
 
@@ -240,7 +240,7 @@
         <div class="onboarding-footnote">
           <span><strong id="runtime-engine-badge">网页体验引擎已就绪</strong></span>
           <span>·</span>
-          <span>快捷键：<code>Alt + S</code> 立即手动咔嚓一页</span>
+          <span>快捷键：<code>Alt + S</code> 抓拍 · <code>↑↓</code> 切页 · <code>S</code> 标星 · <code>E</code> 导出</span>
           <span>·</span>
           <span>所有截图与笔记均在本地完成，零联网上传</span>
         </div>
@@ -268,10 +268,10 @@
           </div>
 
           <div class="filter-pills" role="tablist" aria-label="幻灯片筛选">
-            <button id="filter-all-btn" class="filter-pill is-active" type="button" data-filter="all">
+            <button id="filter-all-btn" class="filter-pill is-active" type="button" data-filter="all" title="查看全部抓图 (快捷键 1)">
               全部 (<span id="filter-all-count" class="tabular-nums">0</span>)
             </button>
-            <button id="filter-starred-btn" class="filter-pill" type="button" data-filter="starred">
+            <button id="filter-starred-btn" class="filter-pill" type="button" data-filter="starred" title="仅看考前重点星标页 (快捷键 2)">
               ⭐ 重点考点 (<span id="filter-starred-count" class="tabular-nums">0</span>)
             </button>
           </div>
@@ -291,7 +291,7 @@
             </div>
 
             <div class="desk-actions">
-              <button id="btn-zoom-slide" class="btn" type="button" title="全屏放大查看幻灯片公式细节">
+              <button id="btn-zoom-slide" class="btn" type="button" title="全屏放大查看幻灯片公式细节 (快捷键 Z)">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <polyline points="15 3 21 3 21 9" />
                   <polyline points="9 21 3 21 3 15" />
@@ -309,7 +309,7 @@
                 <span>复制图片</span>
               </button>
 
-              <button id="btn-star-slide" class="btn btn-star" type="button" title="标记为重点考点，导出讲义时自动高亮标注">
+              <button id="btn-star-slide" class="btn btn-star" type="button" title="标记/取消重点考点，支持单独导出考前冲刺讲义 (快捷键 S)">
                 <span id="star-btn-icon">☆</span>
                 <span id="star-btn-label">重点考点</span>
               </button>
@@ -328,7 +328,7 @@
 
           <!-- Large Crisp Slide Preview Mat -->
           <div class="slide-stage-mat">
-            <div id="slide-preview-trigger" class="slide-preview-frame" title="点击放大查看高清原图">
+            <div id="slide-preview-trigger" class="slide-preview-frame" title="点击放大查看高清原图 (快捷键 Z)">
               <img id="desk-slide-img" class="slide-preview-img" src="" alt="当前选中的课堂幻灯片预览" />
             </div>
           </div>
@@ -479,7 +479,7 @@
   </div>
 
   <!-- ====================================================================
-       5. Export Modal (Live 2-Column Preview + 3 Export Cards)
+       5. Export Modal (Apple HIG Scope Segmented Control + Live 2-Col Preview)
        ==================================================================== -->
   <div id="export-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="export-modal-title" hidden>
     <div class="modal-panel modal-panel-wide">
@@ -492,10 +492,44 @@
       </div>
 
       <div class="modal-body">
+        <!-- Apple HIG Concentric Segmented Control (R_outer 11px = R_inner 8px + 3px padding) -->
+        <div class="export-scope-bar">
+          <div class="export-scope-meta">
+            <span class="export-scope-label">导出讲义范围</span>
+            <span id="export-scope-hint" class="export-scope-hint">支持按 1 / 2 键秒切范围</span>
+          </div>
+          <div class="export-scope-segmented" role="tablist" aria-label="讲义导出范围">
+            <button
+              id="btn-export-scope-all"
+              class="export-scope-segment is-active"
+              type="button"
+              role="tab"
+              aria-selected="true"
+              data-export-scope="all"
+              title="导出本节课全部抓拍幻灯片 (快捷键 1)"
+            >
+              <span>全部抓图</span>
+              <span id="export-scope-all-count" class="export-scope-count tabular-nums">0</span>
+            </button>
+            <button
+              id="btn-export-scope-starred"
+              class="export-scope-segment"
+              type="button"
+              role="tab"
+              aria-selected="false"
+              data-export-scope="starred"
+              title="仅导出标星的核心考点幻灯片，生成考前浓缩冲刺讲义 (快捷键 2)"
+            >
+              <span>⭐ 考前重点</span>
+              <span id="export-scope-starred-count" class="export-scope-count tabular-nums">0</span>
+            </button>
+          </div>
+        </div>
+
         <!-- Live A4 Miniature Preview -->
         <div class="handout-preview-box">
           <div class="handout-preview-caption">
-            <span>讲义排版实时预览（A4 双栏 · 左图右笔记）</span>
+            <span id="export-preview-caption-title">讲义排版实时预览（A4 双栏 · 左图右笔记）</span>
             <span id="export-preview-summary" class="tabular-nums">共 0 页幻灯片</span>
           </div>
           <div id="handout-visual-preview" class="mini-a4-sheet"></div>
@@ -512,7 +546,7 @@
               <div class="export-card-name">Word 可编辑讲义</div>
               <div class="export-card-desc">纯本地生成标准 OOXML 双栏表格文档，Word / WPS 直接打开增删批注。</div>
             </div>
-            <span class="export-card-cta">导出 Word 讲义 →</span>
+            <span id="cta-export-docx" class="export-card-cta">导出 Word 讲义 →</span>
           </button>
 
           <button id="btn-export-html" class="export-format-card" type="button" data-format="html">
@@ -524,7 +558,7 @@
               <div class="export-card-name">高清打印 / 转 PDF 讲义</div>
               <div class="export-card-desc">内嵌高清 Base64 原图与章节跳转目录，浏览器打开一键另存为矢量级 PDF。</div>
             </div>
-            <span class="export-card-cta">导出打印版讲义 →</span>
+            <span id="cta-export-html" class="export-card-cta">导出打印版讲义 →</span>
           </button>
 
           <button id="btn-export-md" class="export-format-card" type="button" data-format="markdown">
@@ -536,7 +570,7 @@
               <div class="export-card-name">Notion / Obsidian 笔记包</div>
               <div class="export-card-desc">输出结构化 Markdown 标题目录、OCR 引用块与配图目录，无缝归档知识库。</div>
             </div>
-            <span class="export-card-cta">导出 Markdown →</span>
+            <span id="cta-export-md" class="export-card-cta">导出 Markdown →</span>
           </button>
         </div>
 
@@ -591,7 +625,7 @@
   </div>
 
   <!-- ====================================================================
-       8. v0.2.1 Online Update Modal & Wish/Feedback Cabin Modal
+       8. v0.2.2 Online Update Modal & Wish/Feedback Cabin Modal
        ==================================================================== -->
   <div id="update-modal" class="evo-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="update-modal-title" hidden>
     <div class="evo-modal-card">
@@ -603,7 +637,7 @@
         <button id="btn-close-update-modal" class="evo-close-btn" type="button" aria-label="关闭更新提示">✕</button>
       </div>
       <div class="evo-modal-body">
-        <span id="update-version-compare" class="evo-version-compare-pill">当前 v0.2.1 → 最新版 v0.3.0</span>
+        <span id="update-version-compare" class="evo-version-compare-pill">当前 v0.2.2 → 最新版 v0.3.0</span>
         <div id="update-changelog-body" class="evo-changelog-box"></div>
         <button id="btn-download-portable-update" class="evo-primary-cta" type="button">
           <span>⚡ 一键下载绿色免安装新版 Portable.exe</span>

@@ -49,6 +49,7 @@ const state = {
   slides: [],
   selectedSlideId: null,
   filterMode: 'all', // 'all' | 'starred'
+  exportScope: 'all', // 'all' | 'starred'
   searchQuery: '',
   ocrDrawerOpen: false,
   newlyCapturedIds: new Set(),
@@ -142,11 +143,19 @@ const el = {
   // Export Modal
   exportModal: document.getElementById('export-modal'),
   btnCloseExport: document.getElementById('btn-close-export'),
+  btnExportScopeAll: document.getElementById('btn-export-scope-all'),
+  btnExportScopeStarred: document.getElementById('btn-export-scope-starred'),
+  exportScopeAllCount: document.getElementById('export-scope-all-count'),
+  exportScopeStarredCount: document.getElementById('export-scope-starred-count'),
+  exportPreviewCaptionTitle: document.getElementById('export-preview-caption-title'),
   exportPreviewSummary: document.getElementById('export-preview-summary'),
   handoutVisualPreview: document.getElementById('handout-visual-preview'),
   btnExportDocx: document.getElementById('btn-export-docx'),
   btnExportHtml: document.getElementById('btn-export-html'),
   btnExportMd: document.getElementById('btn-export-md'),
+  ctaExportDocx: document.getElementById('cta-export-docx'),
+  ctaExportHtml: document.getElementById('cta-export-html'),
+  ctaExportMd: document.getElementById('cta-export-md'),
   exportOutputDir: document.getElementById('export-output-dir'),
   exportResultBanner: document.getElementById('export-result-banner'),
   exportResultPath: document.getElementById('export-result-path'),
@@ -704,46 +713,120 @@ function saveSettingsFromModal() {
 // ==========================================================================
 // Export Modal & Live 2-Column Handout Visual Preview
 // ==========================================================================
+function setExportScope(scope) {
+  state.exportScope = scope === 'starred' ? 'starred' : 'all';
+  el.exportResultBanner.hidden = true;
+  renderExportHandoutPreview();
+}
+
 function renderExportHandoutPreview() {
   const title = el.courseTitleInput.value.trim() || state.courseTitle;
-  const starredCount = state.slides.filter((s) => s.starred).length;
-  el.exportPreviewSummary.textContent =
-    state.slides.length > 0
-      ? `共 ${state.slides.length} 页幻灯片 · ${starredCount} 处重点考点`
-      : '当前 0 页（示例排版预览）';
+  const totalCount = state.slides.length;
+  const starredSlides = state.slides.filter((s) => s.starred);
+  const starredCount = starredSlides.length;
+  const isStarredScope = state.exportScope === 'starred';
 
-  const previewSlides =
-    state.slides.length > 0
-      ? state.slides.slice(0, 2)
-      : [
-          {
-            index: 1,
-            timestampSec: 125,
-            imageDataUrl: renderDemoSlideDataUrl(0, title),
-            ocrTitle: '01 定积分的几何意义与黎曼和极限定义',
-            userNote: '【🔥 必考重点】看到 n 项和求极限：先提出 1/n 当作 dx，再把 i/n 换成 x！',
-            starred: true,
-          },
-          {
-            index: 2,
-            timestampSec: 340,
-            imageDataUrl: renderDemoSlideDataUrl(1, title),
-            ocrTitle: '02 变上限积分求导与牛顿-莱布尼茨公式',
-            userNote: '【📌 公式推导】被积函数含有外层变量 x 时必须先换元拆分。',
-            starred: false,
-          },
-        ];
+  if (el.exportScopeAllCount) {
+    el.exportScopeAllCount.textContent = String(totalCount);
+  }
+  if (el.exportScopeStarredCount) {
+    el.exportScopeStarredCount.textContent = String(starredCount);
+  }
+  if (el.btnExportScopeAll && el.btnExportScopeStarred) {
+    el.btnExportScopeAll.classList.toggle('is-active', !isStarredScope);
+    el.btnExportScopeAll.setAttribute('aria-selected', String(!isStarredScope));
+    el.btnExportScopeStarred.classList.toggle('is-active', isStarredScope);
+    el.btnExportScopeStarred.setAttribute('aria-selected', String(isStarredScope));
+  }
+
+  if (el.ctaExportDocx) {
+    el.ctaExportDocx.textContent = isStarredScope ? '导出重点 Word →' : '导出 Word 讲义 →';
+  }
+  if (el.ctaExportHtml) {
+    el.ctaExportHtml.textContent = isStarredScope ? '导出重点打印版 →' : '导出打印版讲义 →';
+  }
+  if (el.ctaExportMd) {
+    el.ctaExportMd.textContent = isStarredScope ? '导出重点 Markdown →' : '导出 Markdown →';
+  }
+
+  const blockedStarredEmpty = isStarredScope && totalCount > 0 && starredCount === 0;
+  [el.btnExportDocx, el.btnExportHtml, el.btnExportMd].forEach((btn) => {
+    if (btn) {
+      btn.classList.toggle('is-disabled', blockedStarredEmpty);
+    }
+  });
+
+  if (el.exportPreviewCaptionTitle) {
+    el.exportPreviewCaptionTitle.textContent = isStarredScope
+      ? '考前重点冲刺讲义预览（仅含 ⭐ 标星页 · A4 双栏）'
+      : '讲义排版实时预览（A4 双栏 · 左图右笔记）';
+  }
 
   el.handoutVisualPreview.innerHTML = '';
+
+  if (blockedStarredEmpty) {
+    el.exportPreviewSummary.textContent = `当前 0 页重点（共抓拍 ${totalCount} 页）`;
+    const emptyHint = document.createElement('div');
+    emptyHint.className = 'mini-a4-empty-starred';
+    emptyHint.innerHTML =
+      '当前尚未标记任何 <strong>⭐ 重点考点</strong> 幻灯片。<br>关闭弹窗后选中核心 PPT 按键盘 <strong>S</strong> 键（或点击右上角「☆ 重点考点」），即可一键浓缩导出考前冲刺讲义！';
+    el.handoutVisualPreview.appendChild(emptyHint);
+    return;
+  }
+
+  if (isStarredScope) {
+    el.exportPreviewSummary.textContent =
+      totalCount > 0
+        ? `精选 ${starredCount} 页核心考点（原课堂共 ${totalCount} 页）`
+        : '当前 0 页（重点冲刺示例预览）';
+  } else {
+    el.exportPreviewSummary.textContent =
+      totalCount > 0
+        ? `共 ${totalCount} 页幻灯片 · ${starredCount} 处重点考点`
+        : '当前 0 页（示例排版预览）';
+  }
+
+  const sampleFallbackSlides = [
+    {
+      index: 1,
+      timestampSec: 125,
+      imageDataUrl: renderDemoSlideDataUrl(0, title),
+      ocrTitle: '01 定积分的几何意义与黎曼和极限定义',
+      userNote: '【🔥 必考重点】看到 n 项和求极限：先提出 1/n 当作 dx，再把 i/n 换成 x！',
+      starred: true,
+    },
+    {
+      index: 2,
+      timestampSec: 340,
+      imageDataUrl: renderDemoSlideDataUrl(1, title),
+      ocrTitle: '02 变上限积分求导与牛顿-莱布尼茨公式',
+      userNote: '【📌 公式推导】被积函数含有外层变量 x 时必须先换元拆分。',
+      starred: false,
+    },
+  ];
+
+  const sourcePool =
+    totalCount > 0
+      ? isStarredScope
+        ? starredSlides
+        : state.slides
+      : isStarredScope
+        ? sampleFallbackSlides.filter((s) => s.starred)
+        : sampleFallbackSlides;
+  const previewSlides = sourcePool.slice(0, 2);
 
   const header = document.createElement('div');
   header.className = 'mini-a4-header';
   const titleSpan = document.createElement('span');
   titleSpan.className = 'mini-a4-title';
-  titleSpan.textContent = `${title} · 左图右笔记复习讲义`;
+  titleSpan.textContent = isStarredScope
+    ? `${title} · ★ 考前重点冲刺讲义`
+    : `${title} · 左图右笔记复习讲义`;
   const metaSpan = document.createElement('span');
   metaSpan.className = 'mini-a4-meta';
-  metaSpan.textContent = `A4 双栏 · 共 ${state.slides.length || 2} 页`;
+  metaSpan.textContent = isStarredScope
+    ? `A4 双栏 · 精选 ${starredCount || 1} / 共 ${totalCount || 2} 页`
+    : `A4 双栏 · 共 ${totalCount || 2} 页`;
   header.append(titleSpan, metaSpan);
   el.handoutVisualPreview.appendChild(header);
 
@@ -782,6 +865,11 @@ function renderExportHandoutPreview() {
 async function openExportModal() {
   await flushPendingNoteSave();
   el.exportResultBanner.hidden = true;
+  if (state.filterMode === 'starred' && state.slides.some((s) => s.starred)) {
+    state.exportScope = 'starred';
+  } else if (state.exportScope === 'starred' && state.slides.length > 0 && !state.slides.some((s) => s.starred)) {
+    state.exportScope = 'all';
+  }
   renderExportHandoutPreview();
   el.exportModal.hidden = false;
 }
@@ -796,17 +884,36 @@ async function handleExportFormat(format) {
     showToast('当前还没有抓拍幻灯片', '请先点击「✨ 30秒模拟网课体验」或「立即咔嚓一页」抓拍课件后再导出。');
     return;
   }
+  const starredOnly = state.exportScope === 'starred';
+  if (starredOnly && !state.slides.some((s) => s.starred)) {
+    showToast(
+      '尚未标记重点考点幻灯片',
+      '请先选中核心 PPT 按 S 键（或点击「☆ 重点考点」）打星标，或切回「全部抓图」导出完整讲义。'
+    );
+    return;
+  }
   try {
     const outputDir = el.exportOutputDir.value.trim() || null;
     const courseTitle = el.courseTitleInput.value.trim() || state.courseTitle;
     state.courseTitle = courseTitle;
-    const result = await bridge.exportHandout({ format, outputDir, courseTitle });
+    const result = await bridge.exportHandout({
+      format,
+      outputDir,
+      courseTitle,
+      starredOnly,
+    });
     el.exportResultBanner.hidden = false;
-    el.exportResultPath.textContent = `输出路径：${result.filePath}（共 ${result.slideCount} 页）`;
+    const scopeTag = starredOnly ? '考前重点冲刺 · ' : '';
+    el.exportResultPath.textContent = `输出路径：${result.filePath}（${scopeTag}共 ${result.slideCount} 页）`;
 
     const formatLabel =
       format === 'docx' ? 'Word 双栏讲义 (.docx)' : format === 'html' ? '打印/转 PDF 讲义 (.html)' : 'Markdown 笔记包 (.md)';
-    showToast(`✓ 已导出 ${formatLabel}`, result.filePath, 'success', 5200);
+    showToast(
+      `✓ 已导出${starredOnly ? '考前重点 ' : ' '}${formatLabel}`,
+      result.filePath,
+      'success',
+      5200
+    );
   } catch (err) {
     showToast('导出讲义失败', String(err));
   }
@@ -1003,14 +1110,38 @@ function bindEvents() {
   });
 
   // Star toggle
-  el.btnStarSlide.addEventListener('click', async () => {
+  const toggleSelectedSlideStar = async () => {
     const slide = getSelectedSlide();
     if (!slide) return;
     slide.starred = !slide.starred;
     renderNoteDesk();
     renderFilmstrip();
+    if (!el.exportModal.hidden) {
+      renderExportHandoutPreview();
+    }
     await persistSlideChanges(slide.id);
-  });
+  };
+  el.btnStarSlide.addEventListener('click', () => void toggleSelectedSlideStar());
+
+  const stepSlideSelection = async (delta) => {
+    const visibleList = getFilteredSlides();
+    const list = visibleList.length > 0 ? visibleList : state.slides;
+    if (list.length === 0) return;
+    const curIdx = list.findIndex((s) => s.id === state.selectedSlideId);
+    const nextIdx =
+      curIdx === -1
+        ? 0
+        : Math.max(0, Math.min(list.length - 1, curIdx + delta));
+    const target = list[nextIdx];
+    if (!target || target.id === state.selectedSlideId) return;
+    await selectSlide(target.id);
+    requestAnimationFrame(() => {
+      const cardEl = el.filmstripList.querySelector(`[data-slide-id="${CSS.escape(target.id)}"]`);
+      if (cardEl) {
+        cardEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    });
+  };
 
   // Delete slide
   el.btnDeleteSlide.addEventListener('click', async () => {
@@ -1119,11 +1250,17 @@ function bindEvents() {
   el.exportModal.addEventListener('click', (ev) => {
     if (ev.target === el.exportModal) closeExportModal();
   });
+  if (el.btnExportScopeAll) {
+    el.btnExportScopeAll.addEventListener('click', () => setExportScope('all'));
+  }
+  if (el.btnExportScopeStarred) {
+    el.btnExportScopeStarred.addEventListener('click', () => setExportScope('starred'));
+  }
   el.btnExportDocx.addEventListener('click', () => void handleExportFormat('docx'));
   el.btnExportHtml.addEventListener('click', () => void handleExportFormat('html'));
   el.btnExportMd.addEventListener('click', () => void handleExportFormat('markdown'));
 
-  // Global keyboard shortcuts (Alt+S manual snap, Esc closes modals/picker)
+  // Global keyboard shortcuts (Alt+S manual snap, Esc closes modals/picker, Pro deck navigation)
   window.addEventListener('keydown', (ev) => {
     if (ev.altKey && (ev.key === 's' || ev.key === 'S')) {
       ev.preventDefault();
@@ -1150,7 +1287,77 @@ function bindEvents() {
       }
       if (!el.exportModal.hidden) {
         closeExportModal();
+        return;
       }
+    }
+
+    if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+
+    const target = ev.target;
+    const isEditableTarget =
+      target instanceof HTMLElement &&
+      (target.tagName === 'INPUT' ||
+        target.tagName === 'TEXTAREA' ||
+        target.tagName === 'SELECT' ||
+        target.isContentEditable);
+    if (isEditableTarget) return;
+
+    const updateModalEl = document.getElementById('update-modal');
+    const wishModalEl = document.getElementById('wish-modal');
+    const evoModalOpen =
+      (updateModalEl && !updateModalEl.hidden) || (wishModalEl && !wishModalEl.hidden);
+    if (simPicker.isOpen || evoModalOpen || !el.settingsModal.hidden) return;
+
+    // Inside Lightbox Zoom: Z toggles zoom closed
+    if (!el.zoomModal.hidden) {
+      if (ev.key === 'z' || ev.key === 'Z') {
+        ev.preventDefault();
+        el.zoomModal.hidden = true;
+      }
+      return;
+    }
+
+    // Inside Export Modal: 1 / 2 quickly switch "全部抓图" vs "考前重点"
+    if (!el.exportModal.hidden) {
+      if (ev.key === '1') {
+        ev.preventDefault();
+        setExportScope('all');
+      } else if (ev.key === '2') {
+        ev.preventDefault();
+        setExportScope('starred');
+      }
+      return;
+    }
+
+    // Main Studio Pro Keyboard Flow
+    if (ev.key === 'e' || ev.key === 'E') {
+      ev.preventDefault();
+      void openExportModal();
+      return;
+    }
+
+    if (state.slides.length === 0) return;
+
+    if (ev.key === 'ArrowUp' || ev.key === 'ArrowLeft') {
+      ev.preventDefault();
+      void stepSlideSelection(-1);
+    } else if (ev.key === 'ArrowDown' || ev.key === 'ArrowRight') {
+      ev.preventDefault();
+      void stepSlideSelection(1);
+    } else if (ev.key === 's' || ev.key === 'S') {
+      ev.preventDefault();
+      void toggleSelectedSlideStar();
+    } else if (ev.key === 'z' || ev.key === 'Z') {
+      ev.preventDefault();
+      openZoom();
+    } else if (ev.key === '1') {
+      ev.preventDefault();
+      state.filterMode = 'all';
+      renderFilmstrip();
+    } else if (ev.key === '2') {
+      ev.preventDefault();
+      state.filterMode = 'starred';
+      renderFilmstrip();
     }
   });
 }

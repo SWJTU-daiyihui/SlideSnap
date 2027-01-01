@@ -393,11 +393,15 @@ button {
     --glass-fill: #FFFFFF;
     --glass-dock-fill: #F2EEE7;
     --glass-modal-fill: #FFFFFF;
+    --segmented-track-bg: #EAE4DA;
+    --segmented-pill-bg: #FFFFFF;
   }
   [data-theme="filmroom"] {
     --glass-fill: #1F2126;
     --glass-dock-fill: #1A1C1F;
     --glass-modal-fill: #1F2126;
+    --segmented-track-bg: #17191D;
+    --segmented-pill-bg: #2B2E35;
   }
   .studio-header,
   .control-dock,
@@ -407,7 +411,8 @@ button {
   .toast-card,
   .picker-top-bar,
   .picker-hud,
-  .browser-picker-hud {
+  .browser-picker-hud,
+  .export-scope-segmented {
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
     border-color: var(--border-default) !important;

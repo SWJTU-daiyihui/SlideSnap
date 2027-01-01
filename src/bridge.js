@@ -393,14 +393,16 @@ export const bridge = {
     }
   },
 
-  async exportHandout({ format, outputDir, courseTitle }) {
+  async exportHandout({ format, outputDir, courseTitle, starredOnly = false }) {
     const cleanDir = outputDir && String(outputDir).trim() ? String(outputDir).trim() : null;
     const cleanTitle = courseTitle && String(courseTitle).trim() ? String(courseTitle).trim() : null;
+    const onlyStarred = Boolean(starredOnly);
     if (isTauriRuntime()) {
       return await invoke('export_handout', {
         format: String(format),
         outputDir: cleanDir,
         courseTitle: cleanTitle,
+        starredOnly: onlyStarred,
       });
     }
     if (cleanTitle) {
@@ -411,6 +413,7 @@ export const bridge = {
       outputDir: cleanDir,
       courseTitle: cleanTitle || browserEngine.courseTitle,
       slides: browserEngine.slides,
+      starredOnly: onlyStarred,
     });
   },
 
@@ -434,7 +437,7 @@ export const bridge = {
     if (isTauriRuntime()) {
       return await invoke('get_app_version');
     }
-    return '0.2.1';
+    return '0.2.2';
   },
 
   async openExternalUrl(url) {
