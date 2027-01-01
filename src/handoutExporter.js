@@ -46,14 +46,17 @@ function triggerBrowserDownload(filename, content, mimeType) {
   setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
 
-export function buildPrintableHtmlHandout(courseTitle, slides) {
-  const title = courseTitle || '高等数学期末串讲 · 第三讲';
+export function buildPrintableHtmlHandout(courseTitle, slides, options = {}) {
+  const { starredOnly = false, totalSlidesCount = slides.length } = options;
+  const rawTitle = courseTitle || '高等数学期末串讲 · 第三讲';
+  const title = starredOnly ? `${rawTitle} 【考前重点冲刺讲义】` : rawTitle;
   const starredCount = slides.filter((s) => s.starred).length;
   const generatedDate = new Date().toLocaleString('zh-CN', { hour12: false });
 
   const tocItems = slides
     .map((slide, idx) => {
-      const num = String(idx + 1).padStart(2, '0');
+      const pageNo = Number(slide.index) || idx + 1;
+      const num = String(pageNo).padStart(2, '0');
       const heading = escapeHtml(slide.ocrTitle || `第 ${num} 页幻灯片`);
       const starBadge = slide.starred ? '<span class="star-tag">★ 重点考点</span>' : '';
       return `<li><a href="#slide-${num}"><span class="mono">#${num} [${formatTimestampMMSS(slide.timestampSec)}]</span> ${heading}</a> ${starBadge}</li>`;
@@ -62,7 +65,8 @@ export function buildPrintableHtmlHandout(courseTitle, slides) {
 
   const rowsHtml = slides
     .map((slide, idx) => {
-      const num = String(idx + 1).padStart(2, '0');
+      const pageNo = Number(slide.index) || idx + 1;
+      const num = String(pageNo).padStart(2, '0');
       const heading = escapeHtml(slide.ocrTitle || `第 ${num} 页幻灯片`);
       const noteHtml = slide.userNote && slide.userNote.trim()
         ? `<div class="user-note">${escapeHtml(slide.userNote)}</div>`
@@ -90,6 +94,10 @@ export function buildPrintableHtmlHandout(courseTitle, slides) {
       </section>`;
     })
     .join('\n');
+
+  const statsSummary = starredOnly
+    ? `★ 考前重点冲刺版 · 精选 <strong>${slides.length}</strong> 页核心考点（原课堂共 <strong>${Math.max(totalSlidesCount, slides.length)}</strong> 页）`
+    : `共抓拍 <strong>${slides.length}</strong> 页课件 · 重点标注 <strong>${starredCount}</strong> 处`;
 
   return `<!DOCTYPE html>
 <html lang="zh-CN">
@@ -290,11 +298,11 @@ export function buildPrintableHtmlHandout(courseTitle, slides) {
   <main class="page-sheet">
     <header class="doc-header">
       <div>
-        <div class="eyebrow">SlideSnap · 左图右笔记课堂复习讲义</div>
+        <div class="eyebrow">${starredOnly ? 'SlideSnap · ★ 考前重点冲刺浓缩讲义' : 'SlideSnap · 左图右笔记课堂复习讲义'}</div>
         <h1>${escapeHtml(title)}</h1>
       </div>
       <div class="doc-stats">
-        <div>共抓拍 <strong>${slides.length}</strong> 页课件 · 重点标注 <strong>${starredCount}</strong> 处</div>
+        <div>${statsSummary}</div>
         <div>生成时间：${escapeHtml(generatedDate)}</div>
       </div>
     </header>
@@ -308,20 +316,29 @@ export function buildPrintableHtmlHandout(courseTitle, slides) {
 </html>`;
 }
 
-export function buildMarkdownHandout(courseTitle, slides) {
-  const title = courseTitle || '高等数学期末串讲 · 第三讲';
+export function buildMarkdownHandout(courseTitle, slides, options = {}) {
+  const { starredOnly = false, totalSlidesCount = slides.length } = options;
+  const rawTitle = courseTitle || '高等数学期末串讲 · 第三讲';
   const starredCount = slides.filter((s) => s.starred).length;
+  const headingLine = starredOnly
+    ? `# ${rawTitle} — 考前重点冲刺讲义`
+    : `# ${rawTitle} — 左图右笔记复习讲义`;
+  const summaryLine = starredOnly
+    ? `> 由 **SlideSnap（咔嚓讲义 · 考前重点冲刺版）** 自动抓拍生成 · 精选 **${slides.length}** 页核心考点（原课堂共 **${Math.max(totalSlidesCount, slides.length)}** 页）`
+    : `> 由 **SlideSnap（咔嚓讲义）** 自动抓拍生成 · 共 **${slides.length}** 页幻灯片 · **${starredCount}** 处重点考点`;
+
   const lines = [
-    `# ${title} — 左图右笔记复习讲义`,
+    headingLine,
     '',
-    `> 由 **SlideSnap（咔嚓讲义）** 自动抓拍生成 · 共 **${slides.length}** 页幻灯片 · **${starredCount}** 处重点考点`,
+    summaryLine,
     '',
     '## 目录索引',
     '',
   ];
 
   slides.forEach((s, idx) => {
-    const num = String(idx + 1).padStart(2, '0');
+    const pageNo = Number(s.index) || idx + 1;
+    const num = String(pageNo).padStart(2, '0');
     const star = s.starred ? ' ⭐' : '';
     lines.push(`- **#${num}** \`[${formatTimestampMMSS(s.timestampSec)}]\` ${s.ocrTitle || `第 ${num} 页幻灯片`}${star}`);
   });
@@ -329,7 +346,8 @@ export function buildMarkdownHandout(courseTitle, slides) {
   lines.push('', '---', '');
 
   slides.forEach((s, idx) => {
-    const num = String(idx + 1).padStart(2, '0');
+    const pageNo = Number(s.index) || idx + 1;
+    const num = String(pageNo).padStart(2, '0');
     const star = s.starred ? ' ⭐ 重点考点' : '';
     lines.push(`## #${num} ${s.ocrTitle || `第 ${num} 页幻灯片`}${star}`);
     lines.push('');
@@ -355,38 +373,45 @@ export function buildMarkdownHandout(courseTitle, slides) {
   return lines.join('\n');
 }
 
-export function exportHandoutInBrowser({ format, outputDir, courseTitle, slides }) {
+export function exportHandoutInBrowser({ format, outputDir, courseTitle, slides, starredOnly = false }) {
+  const targetSlides = starredOnly ? slides.filter((s) => s.starred) : slides;
+  if (starredOnly && targetSlides.length === 0) {
+    throw new Error('当前尚未标记任何「⭐ 重点考点」幻灯片，请先按 S 键或点击星标标记重点页后再导出考前冲刺讲义。');
+  }
+
   const safeBase = sanitizeFilename(courseTitle);
+  const scopeLabel = starredOnly ? '_考前重点冲刺讲义' : '_左图右笔记讲义';
   const dirPrefix = outputDir && outputDir.trim() ? outputDir.trim().replace(/[\\/]+$/, '') + '\\' : 'Downloads\\';
+  const buildOpts = { starredOnly, totalSlidesCount: slides.length };
 
   if (format === 'html') {
-    const filename = `${safeBase}_左图右笔记讲义.html`;
-    const htmlContent = buildPrintableHtmlHandout(courseTitle, slides);
+    const filename = `${safeBase}${scopeLabel}.html`;
+    const htmlContent = buildPrintableHtmlHandout(courseTitle, targetSlides, buildOpts);
     triggerBrowserDownload(filename, htmlContent, 'text/html;charset=utf-8');
     return {
       format: 'html',
       filePath: `${dirPrefix}${filename}`,
-      slideCount: slides.length,
+      slideCount: targetSlides.length,
     };
   }
 
   if (format === 'markdown') {
-    const filename = `${safeBase}_左图右笔记讲义.md`;
-    const mdContent = buildMarkdownHandout(courseTitle, slides);
+    const filename = `${safeBase}${scopeLabel}.md`;
+    const mdContent = buildMarkdownHandout(courseTitle, targetSlides, buildOpts);
     triggerBrowserDownload(filename, mdContent, 'text/markdown;charset=utf-8');
     return {
       format: 'markdown',
       filePath: `${dirPrefix}${filename}`,
-      slideCount: slides.length,
+      slideCount: targetSlides.length,
     };
   }
 
   // format === 'docx' — Browser Preview Notification (in Windows .exe, Rust OOXML engine writes native .docx)
-  const docxPath = `${outputDir && outputDir.trim() ? outputDir.trim() : 'C:\\Users\\Student\\Documents\\SlideSnap'}\\${safeBase}_左图右笔记讲义.docx`;
+  const docxPath = `${outputDir && outputDir.trim() ? outputDir.trim() : 'C:\\Users\\Student\\Documents\\SlideSnap'}\\${safeBase}${scopeLabel}.docx`;
   return {
     format: 'docx',
     filePath: `${docxPath} （网页体验预览：排版校验通过！在 Windows .exe 客户端中将由本地 Rust 引擎直出原生 Word 双栏表格 .docx；当前浏览器中可先下载 .html 打印版与 .md 讲义）`,
-    slideCount: slides.length,
+    slideCount: targetSlides.length,
     isBrowserDocxPreview: true,
   };
 }

@@ -108,7 +108,7 @@ export async function initEvolutionCenter({
   const repoBaseUrl = `https://github.com/SWJTU-daiyihui/${repoName}`;
 
   const evoState = {
-    currentVersion: '0.2.1',
+    currentVersion: '0.2.2',
     latestRelease: null, // { version, tagName, changelog, portableUrl, releaseUrl }
     isMockActive: false,
     isChecking: false,
@@ -121,7 +121,7 @@ export async function initEvolutionCenter({
       evoState.currentVersion = String(v).trim().replace(/^[vV]+/, '');
     }
   } catch {
-    evoState.currentVersion = '0.2.1';
+    evoState.currentVersion = '0.2.2';
   }
 
   function renderVersionUI() {

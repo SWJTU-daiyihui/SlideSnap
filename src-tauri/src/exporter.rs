@@ -18,6 +18,18 @@ pub fn export_session_handout(
     format: &str,
     output_dir: Option<&str>,
 ) -> Result<ExportResult, String> {
+    export_session_handout_scoped(course_title, slides, format, output_dir, false)
+}
+
+/// Exports either the full lecture session (`starred_only = false`) or a condensed
+/// exam-cram handout containing only starred slides (`starred_only = true`).
+pub fn export_session_handout_scoped(
+    course_title: &str,
+    slides: &[SlideItem],
+    format: &str,
+    output_dir: Option<&str>,
+    starred_only: bool,
+) -> Result<ExportResult, String> {
     let norm_fmt = match format.trim().to_ascii_lowercase().as_str() {
         "docx" | "word" => "docx",
         "html" | "htm" => "html",
@@ -30,6 +42,20 @@ pub fn export_session_handout(
         }
     };
 
+    let total_session_slides = slides.len();
+    let target_slides: Vec<SlideItem> = if starred_only {
+        slides.iter().filter(|s| s.starred).cloned().collect()
+    } else {
+        slides.to_vec()
+    };
+
+    if starred_only && target_slides.is_empty() {
+        return Err(
+            "当前尚未标记任何「⭐ 重点考点」幻灯片，请先点击星标（或按 S 键）标记重点页后再导出考前冲刺讲义"
+                .to_string(),
+        );
+    }
+
     let target_dir = resolve_export_dir(output_dir)?;
     fs::create_dir_all(&target_dir)
         .map_err(|e| format!("无法创建导出目录 `{}`: {}", target_dir.display(), e))?;
@@ -40,23 +66,36 @@ pub fn export_session_handout(
         course_title.trim()
     };
     let safe_slug = sanitize_filename(title);
+    let scope_suffix = if starred_only {
+        "_考前重点冲刺"
+    } else {
+        ""
+    };
     let stamp = Local::now().format("%Y%m%d_%H%M%S").to_string();
-    let stem = format!("{}_{}", safe_slug, stamp);
+    let stem = format!("{}{}_{}", safe_slug, scope_suffix, stamp);
 
     let out_path = match norm_fmt {
         "docx" => {
             let p = target_dir.join(format!("{}.docx", stem));
-            write_docx_handout(&p, title, slides)?;
+            write_docx_handout(&p, title, &target_slides, starred_only, total_session_slides)?;
             p
         }
         "html" => {
             let p = target_dir.join(format!("{}.html", stem));
-            write_html_handout(&p, title, slides)?;
+            write_html_handout(&p, title, &target_slides, starred_only, total_session_slides)?;
             p
         }
         "markdown" => {
             let p = target_dir.join(format!("{}.md", stem));
-            write_markdown_handout(&target_dir, &p, &stem, title, slides)?;
+            write_markdown_handout(
+                &target_dir,
+                &p,
+                &stem,
+                title,
+                &target_slides,
+                starred_only,
+                total_session_slides,
+            )?;
             p
         }
         _ => unreachable!(),
@@ -65,7 +104,7 @@ pub fn export_session_handout(
     Ok(ExportResult {
         format: norm_fmt.to_string(),
         file_path: out_path.to_string_lossy().to_string(),
-        slide_count: slides.len(),
+        slide_count: target_slides.len(),
     })
 }
 
@@ -169,7 +208,13 @@ pub fn html_escape(input: &str) -> String {
     xml_escape(input)
 }
 
-fn write_docx_handout(path: &Path, course_title: &str, slides: &[SlideItem]) -> Result<(), String> {
+fn write_docx_handout(
+    path: &Path,
+    course_title: &str,
+    slides: &[SlideItem],
+    starred_only: bool,
+    total_session_slides: usize,
+) -> Result<(), String> {
     let file = File::create(path)
         .map_err(|e| format!("无法创建 Word 文件 `{}`: {}", path.display(), e))?;
     let mut zip = ZipWriter::new(file);
@@ -400,12 +445,26 @@ fn write_docx_handout(path: &Path, course_title: &str, slides: &[SlideItem]) -> 
     // 5. word/document.xml
     let generated_at = Local::now().format("%Y-%m-%d %H:%M").to_string();
     let starred_count = slides.iter().filter(|s| s.starred).count();
-    let subtitle_meta = format!(
-        "SlideSnap（咔嚓讲义）自动排印  ·  共 {} 页幻灯片（重点 {} 页）  ·  生成时间 {}",
-        slides.len(),
-        starred_count,
-        generated_at
-    );
+    let doc_title = if starred_only {
+        format!("{} 【考前重点冲刺讲义】", course_title)
+    } else {
+        course_title.to_string()
+    };
+    let subtitle_meta = if starred_only {
+        format!(
+            "SlideSnap（咔嚓讲义 · 考前重点冲刺版）自动排印  ·  精选 {} 页核心考点（原课堂共 {} 页）  ·  生成时间 {}",
+            slides.len(),
+            total_session_slides.max(slides.len()),
+            generated_at
+        )
+    } else {
+        format!(
+            "SlideSnap（咔嚓讲义）自动排印  ·  共 {} 页幻灯片（重点 {} 页）  ·  生成时间 {}",
+            slides.len(),
+            starred_count,
+            generated_at
+        )
+    };
 
     let document_xml = format!(
         r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
@@ -483,7 +542,7 @@ fn write_docx_handout(path: &Path, course_title: &str, slides: &[SlideItem]) -> 
     </w:sectPr>
   </w:body>
 </w:document>"#,
-        title = xml_escape(course_title),
+        title = xml_escape(&doc_title),
         subtitle = xml_escape(&subtitle_meta),
         rows = rows_xml
     );
@@ -498,7 +557,13 @@ fn write_docx_handout(path: &Path, course_title: &str, slides: &[SlideItem]) -> 
     Ok(())
 }
 
-fn write_html_handout(path: &Path, course_title: &str, slides: &[SlideItem]) -> Result<(), String> {
+fn write_html_handout(
+    path: &Path,
+    course_title: &str,
+    slides: &[SlideItem],
+    starred_only: bool,
+    total_session_slides: usize,
+) -> Result<(), String> {
     let generated_at = Local::now().format("%Y-%m-%d %H:%M").to_string();
     let starred_count = slides.iter().filter(|s| s.starred).count();
 
@@ -813,7 +878,7 @@ fn write_html_handout(path: &Path, course_title: &str, slides: &[SlideItem]) -> 
   <main class="page-shell">
     <header class="doc-header">
       <h1>{title}</h1>
-      <div class="doc-sub">共 {count} 页精选幻灯片  ·  重点标记 {starred} 页  ·  导出时间 {generated_at}</div>
+      <div class="doc-sub">{doc_sub}</div>
     </header>
     <section class="toc-panel">
       <h2>讲义目录导览（Table of Contents）</h2>
@@ -825,10 +890,26 @@ fn write_html_handout(path: &Path, course_title: &str, slides: &[SlideItem]) -> 
   </main>
 </body>
 </html>"#,
-        title = html_escape(course_title),
-        count = slides.len(),
-        starred = starred_count,
-        generated_at = generated_at,
+        title = html_escape(&if starred_only {
+            format!("{} 【考前重点冲刺讲义】", course_title)
+        } else {
+            course_title.to_string()
+        }),
+        doc_sub = html_escape(&if starred_only {
+            format!(
+                "★ 考前重点冲刺版  ·  精选 {} 页核心考点（原课堂共 {} 页）  ·  导出时间 {}",
+                slides.len(),
+                total_session_slides.max(slides.len()),
+                generated_at
+            )
+        } else {
+            format!(
+                "共 {} 页精选幻灯片  ·  重点标记 {} 页  ·  导出时间 {}",
+                slides.len(),
+                starred_count,
+                generated_at
+            )
+        }),
         toc = toc_html,
         cards = cards_html
     );
@@ -843,6 +924,8 @@ fn write_markdown_handout(
     stem: &str,
     course_title: &str,
     slides: &[SlideItem],
+    starred_only: bool,
+    total_session_slides: usize,
 ) -> Result<(), String> {
     let images_dir = target_dir.join("images");
     fs::create_dir_all(&images_dir)
@@ -852,13 +935,23 @@ fn write_markdown_handout(
     let starred_count = slides.iter().filter(|s| s.starred).count();
 
     let mut md = String::with_capacity(slides.len() * 1024 + 512);
-    md.push_str(&format!("# {}\n\n", course_title));
-    md.push_str(&format!(
-        "> **SlideSnap（咔嚓讲义）** · 共 **{}** 页幻灯片（重点 **{}** 页） · 导出时间：`{}`\n\n",
-        slides.len(),
-        starred_count,
-        generated_at
-    ));
+    if starred_only {
+        md.push_str(&format!("# {} 【考前重点冲刺讲义】\n\n", course_title));
+        md.push_str(&format!(
+            "> **SlideSnap（咔嚓讲义 · 考前重点冲刺版）** · 精选 **{}** 页核心考点（原课堂共 **{}** 页） · 导出时间：`{}`\n\n",
+            slides.len(),
+            total_session_slides.max(slides.len()),
+            generated_at
+        ));
+    } else {
+        md.push_str(&format!("# {}\n\n", course_title));
+        md.push_str(&format!(
+            "> **SlideSnap（咔嚓讲义）** · 共 **{}** 页幻灯片（重点 **{}** 页） · 导出时间：`{}`\n\n",
+            slides.len(),
+            starred_count,
+            generated_at
+        ));
+    }
 
     if !slides.is_empty() {
         md.push_str("## 目录 (Table of Contents)\n\n");
@@ -1083,6 +1176,95 @@ mod tests {
             .filter_map(Result::ok)
             .collect();
         assert_eq!(img_entries.len(), 2);
+
+        let _ = fs::remove_dir_all(&temp_root);
+    }
+
+    #[test]
+    fn exports_starred_only_exam_cram_handout_across_all_formats() {
+        let temp_root = std::env::temp_dir().join(format!("slidesnap_starred_{}", Uuid::new_v4()));
+        fs::create_dir_all(&temp_root).unwrap();
+        let mut slides = make_sample_slides(&temp_root);
+        // Make slide 2 starred with index 5, and slide 1 unstarred so original numbering P.05 is tested!
+        slides[0].starred = false;
+        slides[1].starred = true;
+        slides[1].index = 5;
+
+        let docx_res = export_session_handout_scoped(
+            "高等数学期末串讲",
+            &slides,
+            "docx",
+            Some(temp_root.to_str().unwrap()),
+            true,
+        )
+        .expect("Starred DOCX export should succeed");
+        assert_eq!(docx_res.slide_count, 1);
+        assert!(docx_res.file_path.contains("_考前重点冲刺_"));
+
+        let docx_file = File::open(&docx_res.file_path).unwrap();
+        let mut archive = ZipArchive::new(docx_file).unwrap();
+        assert!(archive.by_name("word/media/slide_1.png").is_ok());
+        assert!(archive.by_name("word/media/slide_2.png").is_err());
+        let mut doc_xml = String::new();
+        archive
+            .by_name("word/document.xml")
+            .unwrap()
+            .read_to_string(&mut doc_xml)
+            .unwrap();
+        assert!(doc_xml.contains("考前重点冲刺"));
+        assert!(doc_xml.contains("第2讲 Multi-Head 多头子空间"));
+        assert!(doc_xml.contains("第 05 页"));
+        assert!(!doc_xml.contains("自注意力"));
+
+        let html_res = export_session_handout_scoped(
+            "高等数学期末串讲",
+            &slides,
+            "html",
+            Some(temp_root.to_str().unwrap()),
+            true,
+        )
+        .expect("Starred HTML export should succeed");
+        assert_eq!(html_res.slide_count, 1);
+        let html_text = fs::read_to_string(&html_res.file_path).unwrap();
+        assert!(html_text.contains("考前重点冲刺"));
+        assert!(html_text.contains("P.05"));
+        assert!(!html_text.contains("自注意力"));
+
+        let md_res = export_session_handout_scoped(
+            "高等数学期末串讲",
+            &slides,
+            "markdown",
+            Some(temp_root.to_str().unwrap()),
+            true,
+        )
+        .expect("Starred Markdown export should succeed");
+        assert_eq!(md_res.slide_count, 1);
+        let md_text = fs::read_to_string(&md_res.file_path).unwrap();
+        assert!(md_text.contains("考前重点冲刺"));
+        assert!(md_text.contains("P.05"));
+        assert!(!md_text.contains("自注意力"));
+
+        let _ = fs::remove_dir_all(&temp_root);
+    }
+
+    #[test]
+    fn rejects_starred_only_export_when_zero_slides_are_starred() {
+        let temp_root =
+            std::env::temp_dir().join(format!("slidesnap_nostar_{}", Uuid::new_v4()));
+        fs::create_dir_all(&temp_root).unwrap();
+        let mut slides = make_sample_slides(&temp_root);
+        slides[0].starred = false;
+        slides[1].starred = false;
+
+        let err = export_session_handout_scoped(
+            "高等数学",
+            &slides,
+            "docx",
+            Some(temp_root.to_str().unwrap()),
+            true,
+        )
+        .expect_err("Should reject starred_only export when 0 slides are starred");
+        assert!(err.contains("重点考点"));
 
         let _ = fs::remove_dir_all(&temp_root);
     }

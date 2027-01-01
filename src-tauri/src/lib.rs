@@ -20,7 +20,7 @@ use crate::capture::{
     png_bytes_to_data_url, render_demo_slide, CaptureError, DemoSlideGenerator,
 };
 use crate::detector::{DetectorParams, FrameDecision, SlideDetector};
-use crate::exporter::export_session_handout;
+use crate::exporter::export_session_handout_scoped;
 use crate::models::{
     CaptureConfig, ExportResult, MonitorInfo, Region, SessionSummary, SlideItem,
 };
@@ -637,6 +637,7 @@ fn export_handout(
     format: String,
     output_dir: Option<String>,
     course_title: Option<String>,
+    starred_only: Option<bool>,
 ) -> Result<ExportResult, String> {
     let (resolved_title, slides) = {
         let mut inner = state.lock_inner()?;
@@ -653,7 +654,13 @@ fn export_handout(
         return Err("当前讲义暂无已抓拍的幻灯片，请先抓拍或运行演示后再导出".to_string());
     }
 
-    export_session_handout(&resolved_title, &slides, &format, output_dir.as_deref())
+    export_session_handout_scoped(
+        &resolved_title,
+        &slides,
+        &format,
+        output_dir.as_deref(),
+        starred_only.unwrap_or(false),
+    )
 }
 
 #[tauri::command]

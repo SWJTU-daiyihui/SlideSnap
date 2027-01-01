@@ -1377,8 +1377,143 @@ body.studio-body::before {
 }
 
 /* ==========================================================================
-   Export Modal: Opaque A4 Preview + 3 Tactile Concentric Export Cards
+   Export Modal: Apple HIG Concentric Scope Segmented Control + A4 Preview
    ========================================================================== */
+.export-scope-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.export-scope-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.export-scope-label {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.006em;
+  color: var(--ink-primary);
+}
+
+.export-scope-hint {
+  font-size: 11.5px;
+  letter-spacing: 0.012em;
+  color: var(--ink-muted);
+}
+
+/* Concentric Geometry: R_outer (11px) = R_inner (8px) + padding (3px) */
+.export-scope-segmented {
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 11px;
+  background: var(--segmented-track-bg);
+  border: 1px solid var(--border-subtle);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04);
+  min-width: 284px;
+}
+
+[data-theme="filmroom"] .export-scope-segmented {
+  border-color: rgba(255, 255, 255, 0.09);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.28);
+}
+
+.export-scope-segment {
+  height: 32px;
+  padding: 0 13px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: -0.006em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  white-space: nowrap;
+  transition:
+    transform 80ms var(--ease-apple-out),
+    background-color 150ms var(--ease-apple-out),
+    color 150ms var(--ease-apple-out),
+    box-shadow 150ms var(--ease-apple-out);
+}
+
+.export-scope-segment:hover {
+  color: var(--ink-primary);
+}
+
+.export-scope-segment:active {
+  transform: scale(0.97);
+}
+
+.export-scope-segment.is-active {
+  background: var(--segmented-pill-bg);
+  color: var(--ink-primary);
+  box-shadow: var(--segmented-pill-shadow);
+}
+
+.export-scope-segment[data-export-scope="starred"].is-active {
+  color: var(--accent-amber);
+}
+
+.export-scope-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.012em;
+  font-variant-numeric: tabular-nums;
+  background: rgba(28, 27, 24, 0.065);
+  color: var(--ink-secondary);
+}
+
+[data-theme="filmroom"] .export-scope-count {
+  background: rgba(255, 255, 255, 0.085);
+}
+
+.export-scope-segment.is-active .export-scope-count {
+  background: var(--accent-shutter-soft);
+  color: var(--accent-shutter);
+}
+
+.export-scope-segment[data-export-scope="starred"].is-active .export-scope-count {
+  background: var(--accent-amber-soft);
+  color: var(--accent-amber);
+}
+
+.mini-a4-empty-starred {
+  padding: 18px 14px;
+  text-align: center;
+  border: 1px dashed #E5DFD5;
+  border-radius: 6px;
+  background: #FCFBF9;
+  color: #5E5951;
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.mini-a4-empty-starred strong {
+  color: #B87114;
+}
+
+.export-format-card.is-disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
+}
+
 .handout-preview-box {
   background: var(--bg-tray);
   border: 1px solid var(--border-default);
